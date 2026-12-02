@@ -4,7 +4,7 @@
   "repository": "https://github.com/AnthusAI/Shipped-web",
   "brand": "shipped",
   "frontend": "markus-static",
-  "papyrusVersion": "5.109.0",
+  "papyrusVersion": "5.144.0",
   "aws": {
     "profile": "papyrus-production",
     "accountId": "712236451410",
@@ -15,6 +15,7 @@
     "cognitoDomainPrefix": "papyrus-shipped-cms",
     "applyCognitoDomainPrefix": true,
     "buildComputeType": "STANDARD_8GB",
+    "buildTimeoutMinutes": 120,
     "environment": {
       "PAPYRUS_ENABLE_CONSOLE_RESPONDER": "false",
       "PAPYRUS_ENABLE_SLACK": "false",
