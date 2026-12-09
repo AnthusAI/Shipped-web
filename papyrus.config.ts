@@ -43,7 +43,6 @@ export default defineSite({
         sendingDomain: "shipped.anth.us",
         fromAddress: "newsletter@shipped.anth.us",
         fromName: "Shipped",
-        instantAlerts: false,
         itemUrlStyle: "directory",
         theme: {
           accent: "#1A1615",
@@ -74,6 +73,7 @@ export default defineSite({
             kind: "roundup",
             schedule: { draft: "cron(0 13 ? * FRI *)", timezone: "America/New_York" },
             issueType: "newsletter_issue",
+            types: ["article", "wiki_page"],
             archivePath: "/roundup/",
           },
           {
