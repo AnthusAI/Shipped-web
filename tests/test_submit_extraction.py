@@ -51,7 +51,7 @@ class SubmitExtractionPageTest(unittest.TestCase):
         cls.output_directory = Path(tempfile.mkdtemp(prefix="shipped-submit-"))
         result = subprocess.run(
             [
-                _papyrus_executable(), "ops", "content", "project", "--all",
+                _papyrus_executable(), "system", "pages", "project", "--all",
                 "--from-dir", str(REPOSITORY_ROOT / "tests" / "fixtures" / "content"),
                 "--static-dir", str(STATIC_DIRECTORY),
                 "--knowledge-dir", str(REPOSITORY_ROOT / "tests" / "fixtures" / "knowledge"),

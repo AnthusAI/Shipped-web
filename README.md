@@ -39,7 +39,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-publication.txt b
 Build the public site locally from the test fixtures, then serve it over HTTP. Opening the pages from disk breaks the root-relative assets.
 
 ```bash
-.venv/bin/papyrus ops content project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/shipped-out
+.venv/bin/papyrus system pages project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/shipped-out
 python3 -m http.server 8000 --directory /tmp/shipped-out
 ```
 

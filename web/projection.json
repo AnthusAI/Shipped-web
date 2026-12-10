@@ -280,10 +280,5 @@
   },
   "wiki": {
     "suggestForm": "suggest-edit"
-  },
-  "redirects": {
-    "exact": {
-      "/vapor/": "/new/"
-    }
   }
 }
