@@ -26,7 +26,7 @@ def _project(content_directory, knowledge_directory):
     output_directory = Path(tempfile.mkdtemp(prefix="shipped-map-"))
     result = subprocess.run(
         [
-            _papyrus_executable(), "ops", "content", "project", "--all",
+            _papyrus_executable(), "system", "pages", "project", "--all",
             "--from-dir", str(content_directory),
             "--static-dir", str(STATIC_DIRECTORY),
             "--knowledge-dir", str(knowledge_directory),

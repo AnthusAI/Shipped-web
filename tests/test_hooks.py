@@ -46,7 +46,7 @@ class HooksProjectionTest(unittest.TestCase):
         cls.output_directory = Path(tempfile.mkdtemp(prefix="shipped-hooks-"))
         result = subprocess.run(
             [
-                _papyrus_executable(), "ops", "content", "project", "--all",
+                _papyrus_executable(), "system", "pages", "project", "--all",
                 "--from-dir", str(FIXTURE_DIRECTORY),
                 "--static-dir", str(STATIC_DIRECTORY),
                 "--knowledge-dir", str(KNOWLEDGE_DIRECTORY),
@@ -298,9 +298,9 @@ class HooksProjectionTest(unittest.TestCase):
         self.assertEqual(offenders, [])
         self.assertFalse((self.output_directory / "vapor").exists())
 
-    def test_the_vapor_log_url_redirects_to_new(self):
+    def test_the_vapor_log_is_gone_from_navigation_and_pages(self):
         projection = json.loads((STATIC_DIRECTORY / "projection.json").read_text(encoding="utf-8"))
-        self.assertEqual(projection["redirects"]["exact"], {"/vapor/": "/new/"})
+        self.assertNotIn("redirects", projection)
         self.assertNotIn("/vapor/", [link["href"] for link in projection["nav"]["links"]])
         self.assertFalse((STATIC_DIRECTORY / "pages" / "vapor.md").exists())
 

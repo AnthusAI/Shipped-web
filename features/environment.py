@@ -20,7 +20,7 @@ def before_all(context):
     context.output_directory = Path(tempfile.mkdtemp(prefix="shipped-features-"))
     result = subprocess.run(
         [
-            _papyrus_executable(), "ops", "content", "project", "--all",
+            _papyrus_executable(), "system", "pages", "project", "--all",
             "--from-dir", str(FIXTURE_DIRECTORY),
             "--static-dir", str(STATIC_DIRECTORY),
             "--knowledge-dir", str(KNOWLEDGE_DIRECTORY),

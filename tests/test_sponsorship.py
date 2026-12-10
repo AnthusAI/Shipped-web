@@ -121,7 +121,7 @@ def _project(content_directory, static_directory):
     output_directory = Path(tempfile.mkdtemp(prefix="shipped-sponsorship-"))
     result = subprocess.run(
         [
-            _papyrus_executable(), "ops", "content", "project", "--all",
+            _papyrus_executable(), "system", "pages", "project", "--all",
             "--from-dir", str(content_directory),
             "--static-dir", str(static_directory),
             "--knowledge-dir", str(KNOWLEDGE_DIRECTORY),
