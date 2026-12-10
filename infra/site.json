@@ -28,7 +28,26 @@
     "readerRetirementPoll": true,
     "cliRemoteLogin": true,
     "consoleOrigin": "https://newsroom.shipped.anth.us",
-    "cliOnFederationClient": true
+    "cliOnFederationClient": true,
+    "mcp": {
+      "enabled": true,
+      "oauthClients": {
+        "antigravity": [
+          "https://antigravity.google/oauth-callback",
+          "https://antigravity.google.com/oauth/callback"
+        ],
+        "claude": [
+          "https://claude.ai/api/mcp/auth_callback"
+        ],
+        "claude-code": [
+          "http://localhost:8977/callback"
+        ],
+        "codex": [
+          "http://127.0.0.1:8978/callback"
+        ]
+      },
+      "renewableStaff": true
+    }
   },
   "github": {
     "owner": "AnthusAI",
