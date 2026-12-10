@@ -12,9 +12,22 @@
     "standard-frontend-plan"
   ],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "0d7001a9-f31c-41da-ac57-9e5466ed130a",
+      "author": "home",
+      "text": "Design decision, Ryan 2026-12-10, Shipped's focus: \"Shipped ... is entirely focused on the product release and model release and feature release announcements that we typically ignore on those other two sites. There are a LOT of those, and we don't want that noise on the sites that are more about commentary and insights. But we do want a site that features recent releases and catalogs them by type and stuff, so that's what Shipped is.\" Overlap with Machines on Machines and Threat Intelligence is expected; that is why the three share one Cyclotron for the monitors.\n\nReasoning and changes to this plan:\n1. Releases are the front, Stories are the minor part. The earlier plan made Stories and signals share one star-driven front with the map beside it. Change: the main column features recent release signals; the commentary Stories (3 today) become one brief strip, not the lead. Reason: Shipped's value is \"what just shipped\", and a stale 7-week-old Story in the lead slot contradicts that.\n2. Recency first, stars second. Papyrus prominence already limits featuring by a dwell window counted from the publish date, but it ranks inside the window by stars. For Shipped, keep the shared rule (5 stars lead, 4 feature, dwell 21 and 7 days) and make sure each signal's publish date is its release date, so a stale release ages out of the front. Open core question: a site mode where the lead is the newest in-window release regardless of stars, with stars choosing size only. Recommend asking core for it only if the standard rule leaves the front empty on a quiet week; a quiet week otherwise falls back to minimum briefs, which still lists recent releases.\n3. A catalog by release type is a required part of the front, not a nice-to-have. The existing taxonomy is the three sections (Open weights = model releases, Decisions in the wild = decision-model deployments, In use = products and features; 0 published today) plus the map's task, maker and model concepts. There is no product versus feature split. Change: add release-type filters or section fronts (standard section front layout, which prominence already supports) for models, products and features, and keep the map and concepts as the \"by maker, by task\" catalog. Open question below.\n4. Volume is expected to be high, so nothing may be a hand-written page per release. Signals stay generated from accepted References; the briefs side column and section fronts carry the volume, and the fitted side column (only whole briefs that fit) is what keeps a busy day from bloating the front.\n5. The overlap with MoM and Threat Intelligence is not a reason to filter releases out here; it only means Shipped should not carry commentary, so Stories stay few and the Weekly stays a release digest.\n\nNew open question for Ryan: should \"In use\" split into Products and Features, or are products and features one type with a tag? Recommend one section with a release-type tag (model, product, feature), so the catalog can filter without new sections.",
+      "created_at": "2026-12-10T12:40:22.621347Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "name": "shipped-papyrus-6-plan"
+      }
+    }
+  ],
   "created_at": "2026-12-10T12:16:36.994617Z",
-  "updated_at": "2026-12-10T12:16:39.878921Z",
+  "updated_at": "2026-12-10T12:40:25.679759Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",
