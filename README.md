@@ -20,7 +20,7 @@ This repository holds **only what is specific to Shipped**: configuration, theme
 | Public site | https://shipped.anth.us: a static S3 projection behind the CloudFront stack `papyrus-edge-shipped` (`infra/edge/shipped.yaml`) |
 | Newsroom (CMS) | https://newsroom.shipped.anth.us, at the root (old shipped.anth.us/newsroom links redirect there): Amplify app `<amplify-app-id>`, branch `main`, app-shell stack `amplify-app-shell-shipped-cms` |
 | Reader API, newsletter routes | `/api/*` on the same origin, routed by the edge to the CMS app |
-| AWS | account `papyrus-production` (`712236451410`), `us-east-1` |
+| AWS | account `papyrus-production`, `us-east-1` |
 | Weekly knowledge run | Papyrus scheduled container job (Step Functions + ECS Fargate), Mondays 05:00 UTC. Runbook: Papyrus `docs/knowledge-cloud-run.md` |
 
 ## Quick start
@@ -39,7 +39,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-publication.txt b
 Build the public site locally from the test fixtures, then serve it over HTTP. Opening the pages from disk breaks the root-relative assets.
 
 ```bash
-.venv/bin/papyrus ops content project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/shipped-out
+.venv/bin/papyrus system pages project --all --from-dir tests/fixtures/content --static-dir web --knowledge-dir tests/fixtures/knowledge --out /tmp/shipped-out
 python3 -m http.server 8000 --directory /tmp/shipped-out
 ```
 

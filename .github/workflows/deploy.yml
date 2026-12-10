@@ -19,6 +19,8 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PAPYRUS_PROVENANCE: '{"actorKind":"agent","executionMode":"autonomous","agentVendor":"GitHub","agentProduct":"Actions fixture build","modelName":"none","modelVersionStatus":"unavailable"}'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

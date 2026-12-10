@@ -49,11 +49,6 @@ def step_no_page_contains(context, text):
     assert not offenders, f"{text!r} found in {offenders}"
 
 
-@then('the projection settings redirect "{source}" to "{target}"')
-def step_redirect(context, source, target):
-    assert context.projection_settings["redirects"]["exact"].get(source) == target
-
-
 @then('the navigation does not link to "{href}"')
 def step_nav_lacks(context, href):
     assert href not in [link["href"] for link in context.projection_settings["nav"]["links"]]

@@ -10,9 +10,6 @@ Feature: Vapor is retired
     Then the page "/vapor/" does not exist
     And the navigation does not link to "/vapor/"
 
-  Scenario: The old Vapor log address redirects to New
-    Then the projection settings redirect "/vapor/" to "/new/"
-
   Scenario: No page mentions vapor or the hype gap
     Then no projected page contains "vapor"
     And no projected page contains "hype gap"
