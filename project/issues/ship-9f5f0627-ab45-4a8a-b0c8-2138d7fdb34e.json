@@ -24,10 +24,17 @@
         "model": "claude-sonnet-5-5",
         "name": "shipped-papyrus-6-plan"
       }
+    },
+    {
+      "id": "c260f6f7-6b52-4e8f-b477-e8cbb32aed31",
+      "author": "home",
+      "text": "Design decision, Ryan 2026-12-10, ratings: a site's own score must be stored as standard Papyrus star ratings, not in a special data element. Agents suggest ratings and a person confirms (papyrus stories suggest-rating, then confirm-rating).\nPlan: (1) turn each signal's four editor scores (Useful, Ready, Advances, Open; front matter) into a suggested star rating: mean of the four, 4 stars only when mean is 3.75 or more with Useful 4 or more and Ready 3.5 or more, otherwise the default 3; 5 stars is rare and none qualify (highest mean is 4.0). suggest-rating accepts only 3, 4 or 5, so low scores (lowest mean 2.38) stay at the default 3. Result for the 70 signals: 7 suggested 4, 63 suggested 3. (2) Retire the front-matter scores from ranking and layout: only stars choose lead, feature and minimum. (3) The scores may stay on the signal page as information, labelled as the first pass.\nStatus: suggestions are computed but not written. The 5.170.0 production backend has no suggest-rating, and the 6.x backend deploy failed (Lambda environment over 4 KB, see the release note below), so writing waits for the deploy. Reasons per signal are in the suggestion list handed to the coordinator.\nRelease note 2026-12-10: Release PR 170 merged to main; CI passed; Amplify job 142 failed in the backend build: papyrus-content-actions Lambda environment measured 4176 bytes against the 4096 limit (5.170.0 deployed it at about 2950). The stack rolled back (UPDATE_ROLLBACK_COMPLETE); the public site is still serving 5.170.0. Needs an engine fix in Papyrus (shrink the content-actions environment), then a re-run of the main deploy.",
+      "created_at": "2026-12-10T12:59:55.932914Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-10T12:16:36.994617Z",
-  "updated_at": "2026-12-10T12:40:25.679759Z",
+  "updated_at": "2026-12-10T12:59:55.933448Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",
