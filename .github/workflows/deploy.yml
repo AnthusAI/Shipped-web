@@ -91,3 +91,4 @@ jobs:
         env:
           PAPYRUS_GRAPHQL_AUTH: iam
           PAPYRUS_GRAPHQL_ENDPOINT: https://imnmexcbrzcddk2g4vl6hsn7ie.appsync-api.us-east-1.amazonaws.com/graphql
+          PAPYRUS_TENANT_ID: shipped
