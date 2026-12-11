@@ -124,3 +124,7 @@ aws amplify start-job --app-id <amplify-app-id> --branch-name main --job-type RE
 
 - `docs/`: architecture, editing items, placeholders.
 - The Kanbus board, project key `ship`. Use the `kbs` CLI (`pip install kanbus`) with `KANBUS_NO_DAEMON=1 KANBUS_REALTIME_TRANSPORT=none KANBUS_REALTIME_BROKER=off KANBUS_REALTIME_AUTOSTART=false`. Never edit `project/` by hand. Board changes go through a PR into `main`. Statuses move open → in_progress → blocked → closed. The initiative "Launch Shipped" (ship-57b2b2) and its epics list what remains.
+
+## Figures
+
+The figure design system (Shipped Figures) lives in `design/figures/design-system/`, in Papyrus's native layout: `tokens.json` is the source, `figures.json` maps figure roles to tokens, `README.md` and `components/*/README.md` are the guide agents read (`papyrus figures design show --guide`), and `fonts/` holds the TTF faces the renderer embeds. It is a fork of Machines on Machines Figures with this site's fonts and colours; the matching Claude Design System artifact is https://claude.ai/artifact/KKSoyMTUFreQzxurofbzmf. The `design-system` job in `.github/workflows/deploy.yml` publishes it to the newsroom after each deploy (`papyrus figures publish-design-system`).
