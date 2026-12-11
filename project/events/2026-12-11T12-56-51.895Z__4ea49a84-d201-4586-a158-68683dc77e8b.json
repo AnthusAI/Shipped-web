@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "4ea49a84-d201-4586-a158-68683dc77e8b",
+  "issue_id": "ship-5ad629e8-b280-4f37-a36a-fe6f7eee056f",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-11T12:56:51.895Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Papyrus: Tactus tools the cataloging procedure needs",
+    "description": "Engine gaps, fixed in Papyrus (Gherkin, PR to develop): papyrus_create_story takes a Story type; a read tool for one Reference (title, address, dates, curation, summary, a slice of captured text); a read tool that searches Stories (type, stage, section); a tool that suggests stars and asks the gate for ratings_suggest; the stories list/search --type choices come from the site, not a fixed article|post list.\n\nAcceptance:\nFeature: Tactus tools for site cataloging procedures\n  Scenario: A procedure creates a Story of a site type\n    When a procedure creates a Story with story_type release\n    Then the new Story's type is release\n  Scenario: A procedure reads a Reference\n    When a procedure reads Reference ref-1\n    Then it gets its title, address, curation status, summary and a slice of its text\n  Scenario: A procedure searches Stories by type\n    When a procedure searches Stories for 'Acme Voice 2' with type release\n    Then it gets the matching Stories with their type, stage and section\n  Scenario: A procedure suggests stars under the gate\n    Given a run at the rung observe\n    When the procedure suggests 4 stars for a Story\n    Then nothing is written and the refusal is on the run record",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+    "labels": []
+  }
+}

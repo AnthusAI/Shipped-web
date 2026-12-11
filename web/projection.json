@@ -6,8 +6,21 @@
     "description": "Open-weights releases, decision models in production and the products built on them, tracked from the moment they land.",
     "productionUrl": "https://shipped.anth.us"
   },
+  "storyTypes": {
+    "types": [
+      "release",
+      "article",
+      "post"
+    ]
+  },
   "urls": {
     "style": "directory",
+    "types": {
+      "post": {
+        "base": "posts",
+        "label": "Posts"
+      }
+    },
     "sections": {
       "shipped": {
         "label": "In use",
@@ -87,7 +100,9 @@
   },
   "listings": {
     "types": [
+      "release",
       "article",
+      "post",
       "newsletter_issue",
       "wiki_page"
     ],
@@ -106,7 +121,12 @@
   },
   "pageActions": {
     "display": "icons",
-    "actions": ["view", "x", "reddit", "share"]
+    "actions": [
+      "view",
+      "x",
+      "reddit",
+      "share"
+    ]
   },
   "chrome": {
     "ga_measurement_id": "G-31SC26SDGX",

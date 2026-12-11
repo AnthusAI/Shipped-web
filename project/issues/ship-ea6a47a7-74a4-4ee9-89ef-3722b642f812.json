@@ -1,0 +1,20 @@
+{
+  "id": "ship-ea6a47a7-74a4-4ee9-89ef-3722b642f812",
+  "title": "Adopt script for Ryan",
+  "description": "Script in Papyrus-worktrees/_briefs: adopt shipped.release-catalog and set its rung to draft, after the prerequisites and the pin bump.\n\nAcceptance:\nFeature: Ryan turns the agent on at draft\n  Scenario: The script adopts and sets the rung\n    When Ryan runs the script signed in as himself\n    Then the automation is adopted and its rung is draft",
+  "type": "story",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T12:56:51.991897Z",
+  "updated_at": "2026-12-11T13:44:50.474228Z",
+  "closed_at": "2026-12-11T13:44:50.474196Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
