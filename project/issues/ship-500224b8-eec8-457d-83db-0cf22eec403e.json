@@ -10,9 +10,17 @@
   "parent": "ship-57b2b257-34ac-4ac8-a5d6-c32c3e52b8a6",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f4575b4f-1947-4d73-b05d-8657cb3837e7",
+      "author": "home",
+      "text": "Progress 2026-12-11:\n- Story types merged to develop (PR 184): storyTypes release, article, post; Posts at /posts/; a Release in a declared section keeps its address.\n- Papyrus PR 2489 (PPY-95924d): tools papyrus_create_story story_type, papyrus_reference, papyrus_find_story (with frontMatterJson and body), papyrus_reference_associations, papyrus_suggest_story_rating (ratings_suggest, propose). Filed PPY-84f95d: the CLI's stories list/search --type choices are hard-coded to article and post.\n- Procedure and definition: PR 186, draft. Held for Ryan's classification dimensions (web/release-catalog.json classification.dimensions, empty now) and for the Papyrus release with PPY-95924d. Trigger: Reference accepted in knowledge-corpus-shipped. Responsibility proposed: intake. Operations: stories_create, stories_set_slug, stories_save_version, stories_link_reference (draft), ratings_suggest (propose).\n- One live verification run (local, as an agent's own run): allenai/false-negative-filter became the draft content-item-allenai-false-negative-filter-636d6a947b48cb2b (release, open-weights, reporting), based_on its Reference, 3 suggested stars. One gpt-6-luna run, about 9k tokens.\n- Tenant prerequisite, dry run of adopt-tenant-data --tenant shipped: Item 1055 to adopt, PublishedItem 475, NewsroomSection 4 re-id, 0 conflicts, 0 other tenant. Not applied.\n- Migration counts (read, nothing written): 70 published article Stories in open-weights (40) and decisions (30) would become release; 3 in stories stay article. Held for the final fields.\n- Design: draft PR 185 (awaiting Ryan's LAN preview), served from the M1 for review.\n- Adopt script: Papyrus-worktrees/_briefs/shipped-adopt-release-catalog.sh.",
+      "created_at": "2026-12-11T13:44:50.413607Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-11T12:56:26.987289Z",
-  "updated_at": "2026-12-11T12:56:57.526497Z",
+  "updated_at": "2026-12-11T13:44:50.415856Z",
   "closed_at": null,
   "agent": {
     "platform": "claude_code",
