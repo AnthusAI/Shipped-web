@@ -34,6 +34,8 @@ export default defineSite({
       edgeDistributionArn: "arn:aws:cloudfront::712236451410:distribution/EUQZ249T4OKXH",
     },
     stagingBuild: { enabled: false },
+    // The NAME of the SSM parameter the always-on agents' runs read their model key from. A name, not a secret (Papyrus 5.134.0).
+    agents: { openAiKeyParameter: "/papyrus/shipped/openai-api-key" },
     plugins: [
       {
         name: "newsletter",
