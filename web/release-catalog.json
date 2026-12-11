@@ -1,0 +1,144 @@
+{
+  "storyType": "release",
+  "stage": "reporting",
+  "sections": [
+    "open-weights",
+    "decisions",
+    "shipped"
+  ],
+  "identity": [
+    {
+      "key": "maker",
+      "label": "Maker",
+      "meaning": "The organization that released it, as it names itself. It is also recorded as an entity of kind maker.",
+      "entityKind": "maker"
+    },
+    {
+      "key": "product",
+      "label": "Subject",
+      "meaning": "What was released: the model, product or feature's own name, without the maker or the version."
+    },
+    {
+      "key": "version",
+      "label": "Version",
+      "meaning": "The version, size or date that tells this release from the maker's earlier ones; empty when it has none."
+    }
+  ],
+  "dates": [
+    {
+      "key": "announcedOn",
+      "label": "Announced",
+      "meaning": "The day the maker announced it (YYYY-MM-DD), as the evidence states it."
+    },
+    {
+      "key": "availableOn",
+      "label": "Available",
+      "meaning": "The day anyone could use it, only when that is later than the announcement; empty otherwise."
+    }
+  ],
+  "agentVerdicts": [
+    "announced",
+    "available"
+  ],
+  "agentVerdictMoves": {
+    "announced": [
+      "available"
+    ]
+  },
+  "evidenceKinds": [
+    "announcement",
+    "weights",
+    "model card",
+    "paper",
+    "code",
+    "docs",
+    "pricing",
+    "eval",
+    "data",
+    "demo"
+  ],
+  "classification": {
+    "dimensions": [
+      {
+        "key": "releaseKind",
+        "label": "Release kind",
+        "question": "What kind of thing was released?",
+        "values": [
+          {
+            "key": "model",
+            "label": "Model",
+            "meaning": "A new model: weights, a hosted model or a model family."
+          },
+          {
+            "key": "product",
+            "label": "Product",
+            "meaning": "A new product or service people use directly."
+          },
+          {
+            "key": "feature",
+            "label": "Feature",
+            "meaning": "A new capability inside an existing product or API."
+          },
+          {
+            "key": "version-update",
+            "label": "Version update",
+            "meaning": "A new version of something the maker released before."
+          },
+          {
+            "key": "tool-sdk",
+            "label": "Tool or SDK",
+            "meaning": "A library, SDK, command-line tool or framework for building with models."
+          },
+          {
+            "key": "dataset",
+            "label": "Dataset",
+            "meaning": "A dataset or benchmark released for training or evaluation."
+          }
+        ]
+      },
+      {
+        "key": "openness",
+        "label": "Openness",
+        "question": "How much of it can anyone get?",
+        "values": [
+          {
+            "key": "closed",
+            "label": "Closed",
+            "meaning": "Only inside the maker's own products; no API, no weights."
+          },
+          {
+            "key": "api-only",
+            "label": "API only",
+            "meaning": "Usable through an API or hosted service; no weights."
+          },
+          {
+            "key": "open-weights",
+            "label": "Open weights",
+            "meaning": "The weights can be downloaded; the training code or data is not all public."
+          },
+          {
+            "key": "open-source",
+            "label": "Open source",
+            "meaning": "Weights and code under an open licence, with the training recipe or data public."
+          }
+        ]
+      },
+      {
+        "key": "domain",
+        "label": "Domain or modality",
+        "question": "Which areas is it for (language, speech, vision, coding, agents and so on)?",
+        "concepts": true
+      }
+    ]
+  },
+  "suggestedStars": {
+    "default": 3,
+    "four": {
+      "minimumMean": 3.75,
+      "minimumScores": {
+        "useful": 4,
+        "ready": 3.5
+      }
+    }
+  }
+}

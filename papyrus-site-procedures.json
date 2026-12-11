@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "procedures": {
+    "shipped.release.catalog": "procedures/release_catalog.tac"
+  }
+}
