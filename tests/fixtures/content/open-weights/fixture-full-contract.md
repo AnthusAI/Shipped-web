@@ -1,5 +1,6 @@
 ---
 title: "Fixture: a complete item with every field"
+type: release
 date: 2026-10-20
 verdict: verified
 verdictBy: the fixture editor

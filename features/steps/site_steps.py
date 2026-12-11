@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -104,3 +105,9 @@ def step_no_status_word(context, word):
         if needle in path.read_text(encoding="utf-8") or f"status-stamp-{word.lower()}" in path.read_text(encoding="utf-8")
     ]
     assert not offenders, f"{word!r} is still a status on {offenders}"
+
+
+@then("the site's Story types are release, article and post")
+def site_story_types(context):
+    assert context.projection_settings["storyTypes"]["types"] == ["release", "article", "post"], context.projection_settings.get("storyTypes")
+
