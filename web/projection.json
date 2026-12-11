@@ -177,7 +177,7 @@
       "id": "new",
       "path": "new",
       "title": "New",
-      "description": "The newest signals on the map.",
+      "description": "The newest Releases, Articles and Posts.",
       "source": "pages/new.md"
     },
     {

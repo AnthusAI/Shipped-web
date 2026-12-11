@@ -88,13 +88,13 @@ class HooksProjectionTest(unittest.TestCase):
         page = self._page("decisions/fixture-router-two")
         self.assertNotIn("score-note", page)
 
-    def test_home_page_has_one_real_board_with_four_rows_and_no_sample_board(self):
+    def test_home_page_has_one_real_board_with_a_row_for_every_release_article_and_post(self):
         page = self._page(".")
         self.assertNotIn("Shipped this week", page)
-        self.assertEqual(len(re.findall(r'<li class="board-row">', page.split('class="board desk-board"')[1].split("</ol>")[0])), 4)
+        self.assertEqual(len(re.findall(r'<li class="board-row">', page.split('class="board desk-board"')[1].split("</ol>")[0])), 9)
         self.assertNotIn("Ratings open with reader sign-in", page)
         self.assertNotIn("Sample", page)
-        self.assertIn("Latest signals", page)
+        self.assertIn(">Latest<", page)
 
     def test_new_page_has_only_the_real_board_newest_first(self):
         page = self._page("new")
@@ -166,7 +166,8 @@ class HooksProjectionTest(unittest.TestCase):
             rows = re.findall(r'<li class="board-row">.*?</li>', page, flags=re.S)
             self.assertGreater(len(rows), 0, relative_path)
             for row in rows:
-                for part in ("board-status", "board-title", "board-section", "board-date", 'data-island="Vote"', 'data-island="UsedIt"'):
+                reader_parts = ('data-island="Vote"', 'data-island="UsedIt"') if "type-label-release" in row else ()
+                for part in ("board-status", "board-title", "board-section", "board-date", *reader_parts):
                     self.assertIn(part, row, relative_path)
                 for gone in ("board-dimensions", "score-dimension", "board-rank", "ai-first-pass-tag"):
                     self.assertNotIn(gone, row, relative_path)
@@ -263,7 +264,7 @@ class HooksProjectionTest(unittest.TestCase):
     def test_board_rows_carry_vote_and_used_it_for_the_lineage_subject_and_one_freshness_per_board(self):
         for relative_path in (".", "new"):
             page = self._page(relative_path)
-            rows = len(re.findall(r'<li class="board-row">', page))
+            rows = len(re.findall(r'<li class="board-row"><div class="board-status"><span class="type-label type-label-release">', page))
             self.assertGreater(rows, 0, relative_path)
             self.assertEqual(len(self._island_props(page, "Vote")), rows, relative_path)
             self.assertEqual(len(self._island_props(page, "UsedIt")), rows, relative_path)
@@ -402,17 +403,16 @@ class HooksProjectionTest(unittest.TestCase):
 
     def test_front_page_follows_the_design_in_order_with_real_and_placeholder_parts(self):
         page = self._page(".")
-        order = ["front-stats", "front-invite", "front-lead-h", "front-map-h", "front-table-h", "front-stories-h",
+        order = ["front-stats", "front-invite", "front-releases-h", "front-stories-h", "front-map-h", "front-table-h",
                  "front-rising-h", "front-proposals-h", "desk-board-h", "front-weekly-heading"]
         positions = [page.index(f'id="{name}"') if f'id="{name}"' in page else page.index(name) for name in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn("<b>4</b> signals", page)
+        self.assertIn("<b>4</b> releases", page)
         self.assertIn("1 entities on the map", page)
         self.assertNotIn("weeks of map history", page)
         self.assertEqual(page.count('class="placeholder-tag"'), 1)
         self.assertNotIn("front-underrated", page)
         self.assertIn("Draft · not yet approved", page)
-        self.assertIn("Approved by <b>fixture-editor</b>", page)
         self.assertIn("Fixture theme", page.split('id="front-map-h"')[1].split("</aside>")[0])
         self.assertIn("The Weekly", page)
         self.assertIn("New arrivals in machine learning. One email on Fridays.", page)
@@ -476,7 +476,7 @@ class HooksProjectionTest(unittest.TestCase):
     def test_boards_say_what_the_figures_are_and_link_how_ranking_works(self):
         for relative_path in (".", "new"):
             page = self._page(relative_path)
-            self.assertIn("Newest first. Each signal is Available, Verified or Announced.", page, relative_path)
+            self.assertIn("Newest first. Each Release is Available, Verified or Announced; Articles and Posts have no status.", page, relative_path)
             self.assertIn("Upvotes and ratings from readers are counted apart", page, relative_path)
             self.assertIn('href="/policies/#ranking">How ranking works', page, relative_path)
 

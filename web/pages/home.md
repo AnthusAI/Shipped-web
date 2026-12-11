@@ -20,11 +20,27 @@
 </div>
 
 <div class="front-row front-row-lead">
+<section class="front-releases" aria-labelledby="front-releases-h">
+<div class="front-section-heading"><span class="cintillo">Releases</span><h1 id="front-releases-h">New releases</h1><a class="front-link front-link-end" href="/new/">All the latest</a></div>
 ::endraw
 
-::include{kind="block" name="stories" part="lead"}
+::include{kind="listing" types="release" prominence="home"}
 
 ::raw
+</section>
+</div>
+
+<div class="front-row">
+<section class="front-stories" aria-labelledby="front-stories-h">
+<div class="front-section-heading"><span class="cintillo">Articles and posts</span><h2 id="front-stories-h">From the editors</h2><a class="front-link front-link-end" href="/stories/">All articles</a><a class="front-link" href="/posts/">All posts</a></div>
+<div class="front-story-grid">
+::endraw
+
+::include{kind="listing" types="article,post" count="6" layout="bare"}
+
+::raw
+</div>
+</section>
 
 <aside class="front-side" aria-label="This week on the map">
 <section class="front-map" aria-labelledby="front-map-h">
@@ -51,12 +67,6 @@
 </div>
 
 <div class="front-row">
-::endraw
-
-::include{kind="block" name="stories" part="also"}
-
-::raw
-
 <section class="rail front-rising" aria-labelledby="front-rising-h">
 <div class="rail-heading"><h2 id="front-rising-h" class="rail-h">Rising concepts</h2><span class="kicker">8 weeks</span></div>
 ::endraw
@@ -89,7 +99,7 @@
 <div class="front-latest">
 ::endraw
 
-::include{kind="block" name="desk-board" depends="*" heading="Latest signals" more="true"}
+::include{kind="block" name="desk-board" depends="*" heading="Latest" more="true" commentary="true"}
 
 ::raw
 <p class="front-footnote">Scores on seeded items are an AI-assisted first pass from the linked sources; human editors re-score them. <a href="/policies/#ranking">How ranking works →</a> <a href="/policies/#scores">How we score →</a></p>

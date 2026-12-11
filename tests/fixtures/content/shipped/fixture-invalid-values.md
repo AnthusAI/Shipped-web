@@ -1,4 +1,5 @@
 ---
+type: release
 title: "Fixture: an item with invalid values"
 date: 2026-10-19
 verdict: bogus

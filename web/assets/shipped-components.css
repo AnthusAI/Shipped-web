@@ -217,3 +217,7 @@ main:has(>.shipped-page){max-width:none}
 .topic-knowledge a.papyrus-knowledge-chip:hover{border-color:var(--brand)}
 .topic-knowledge.clusters{margin-top:40px;margin-bottom:40px}
 .beats .papyrus-knowledge-count{margin-left:auto;padding-left:18px;border-left:1px solid var(--rule-strong)}
+
+.type-label{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;line-height:14px;text-transform:uppercase;color:var(--ink)}
+.type-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}
+.board-status .type-label{display:block;margin-bottom:6px}

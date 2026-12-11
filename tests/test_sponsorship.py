@@ -567,20 +567,20 @@ class SponsorshipSwitchedOnTest(unittest.TestCase):
         self.assertIn("front-rising", card.parent.children[0].classes)
         self.assertLessEqual(len(self._units(name, "row")), 2)
         row_slots = [unit.attributes["data-sponsor-slot"] for unit in self._units(name, "row")]
-        self.assertEqual(row_slots, ["after-signal-10"])
+        self.assertEqual(row_slots, ["after-signal-10", "after-signal-20"])
 
     def test_the_new_page_gets_rows_after_every_tenth_signal_capped_at_three_never_in_the_first_three_and_never_two_in_a_row(self):
         name = "/new/"
         tree = self.trees[name]
         board = tree.find(css_class="board-list")[0]
         kinds = ["row" if "sp-item" in child.classes else "signal" for child in board.children]
-        self.assertEqual(kinds.count("row"), 3)
+        self.assertEqual(kinds.count("row"), 2)
         rows_at = [index for index, kind in enumerate(kinds) if kind == "row"]
         self.assertTrue(all(index >= 3 for index in rows_at))
         self.assertTrue(all(second - first > 1 for first, second in zip(rows_at, rows_at[1:])))
-        self.assertEqual(rows_at, [10, 21, 32])
+        self.assertEqual(rows_at, [10, 21])
         solutions = self._solutions(name)
-        self.assertEqual(len(set(solutions)), 3)
+        self.assertEqual(len(set(solutions)), 2)
 
     def test_a_section_list_gets_a_row_matched_to_the_signals_around_it(self):
         self.assertEqual([unit.attributes["data-sponsor-id"] for unit in self._beyond("/decisions/")], ["cyclotron"])

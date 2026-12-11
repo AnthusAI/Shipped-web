@@ -1,4 +1,5 @@
 ---
+type: release
 title: "Fixture: a router that is still pending"
 date: 2026-10-19
 releasedOn: 2026-10-19
