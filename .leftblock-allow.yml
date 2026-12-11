@@ -1,0 +1,12 @@
+# LeftBlock overrides: each entry approves one reviewed value (one rule
+# matching one exact value in one file). Changing the matched value re-blocks
+# it; unrelated edits to the line do not. `kind` is the rule's category,
+# shown for reviewers; it is not part of matching.
+version: 1
+allow:
+  - id: "3afd13f577f80739"
+    rule: "leftblock-aws-resource-id"
+    file: "infra/site.json"
+    kind: "AWS resource id (Amplify app, AppSync API, API Gateway API, Cognito user pool, C"
+    reason: "Public Amplify default domain in the OAuth redirect list, already on main and develop; the merge only adds a trailing comma to this line. Not a secret."
+    added: 2026-12-11
