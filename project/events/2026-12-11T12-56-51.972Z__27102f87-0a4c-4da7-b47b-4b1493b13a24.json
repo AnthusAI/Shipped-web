@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "27102f87-0a4c-4da7-b47b-4b1493b13a24",
+  "issue_id": "ship-5b3d0dea-2d84-485c-8cef-1cb86f472110",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-11T12:56:51.972Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Front and index pages show Releases, Articles and Posts together",
+    "description": "Slight adaptation on the standard front end and prominence (stars set size and dwell; no star labels or auto-accepted marks), keeping the board, score readout, freshness and map components. Own branch and PR; not released before Ryan approves it on a LAN preview.\n\nAcceptance:\nFeature: The front shows all three types\n  Scenario: The front lists Releases, Articles and Posts\n    Given published Releases, Articles and Posts\n    When I open the front page\n    Then each type appears, labelled by type, with the knowledge-base components still present\n  Scenario: Public pages print no stars\n    Then no page contains a star rating label",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+    "labels": []
+  }
+}

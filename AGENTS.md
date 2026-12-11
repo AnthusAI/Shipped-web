@@ -34,6 +34,7 @@ Not used by Shipped today: monitoring and the router, the shared relevance Cyclo
 
 ## Content model, in brief
 
+- **Story types** (`storyTypes` in `web/projection.json`): `release` (a catalogue entry for one release), `article` (commentary) and `post` (a short note). A Release filed in one of the three sections keeps that section's address; a Post with no section lives under `/posts/`. Epic ship-500224.
 - **Signals** are CMS items in the sections `shipped` (labelled "In use"), `open-weights` and `decisions`. Their front matter shape is in `docs/editing-items.md`: `verdict`, `scores`, `scoreNotes`, `scoring`, `evidence`, `entities`, and a `model:` block for the periodic table.
 - **Stories** are CMS items in the section `stories`, with `kind: story`. A story renders **only** when `approval.status: approved`. Pending stories never appear in pages, listings or feeds.
 - **Proposals** are Papyrus records, filed and transitioned with the `papyrus proposals` CLI by an editor or admin, and published as `/_data/proposals/index.json`. Shipped renders them client-side, and keeps the placeholders until data exists.

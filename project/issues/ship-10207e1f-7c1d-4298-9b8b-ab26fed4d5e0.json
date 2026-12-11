@@ -1,0 +1,25 @@
+{
+  "id": "ship-10207e1f-7c1d-4298-9b8b-ab26fed4d5e0",
+  "title": "Shipped tenant setup: tenant id, data adoption, agents model key",
+  "description": "Give Shipped a tenant so the procedure runner stops refusing wakes with no_site_policy and the Reference change feed exists. Done: PR #188 (merged to develop) sets PAPYRUS_SITE_ID, PAPYRUS_TENANT_ID and PAPYRUS_SINGLE_PUBLICATION_BACKEND in infra/site.json and agents.openAiKeyParameter in papyrus.config.ts. Order: (1) app-shell change set (Ryan types it; script _briefs/shipped-appshell.sh; read-only diff: App build spec text and Branch +3 variables, no Remove or Replace), (2) backfill-tenant-id and adopt-tenant-data, dry run first (adopt dry run: Item 1072, PublishedItem 475, NewsroomSection 4 re-id, 0 conflicts, 0 other tenant), (3) release develop to main after PR #185 is decided. Open: the backfill dry run times out on Reference, ModelAttachment, ReferenceAttachment and SemanticRelation (AppSync 10 second limit); Shipped router publications in hn.json and web-shipped.json need tenantId shipped in Papyrus.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T15:02:21.756239Z",
+  "updated_at": "2026-12-11T15:02:26.273729Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude_code",
+    "model": "Claude Sonnet 5.5",
+    "name": "Claude"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

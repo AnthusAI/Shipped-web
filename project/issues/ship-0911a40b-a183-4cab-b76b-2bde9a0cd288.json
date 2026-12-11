@@ -1,0 +1,20 @@
+{
+  "id": "ship-0911a40b-a183-4cab-b76b-2bde9a0cd288",
+  "title": "Shipped tenant id and agents key (prerequisite, Ryan)",
+  "description": "The runner refuses wakes without a site policy location and the change feeds need a tenant id. Steps: adopt-tenant-data dry run (counts reported), PAPYRUS_TENANT_ID=shipped in infra/site.json cms.environment, agents.openAiKeyParameter in papyrus.config.ts, then apply adopt-tenant-data and deploy. The app-shell change set and the adopt apply are Ryan's.\n\nAcceptance:\nFeature: Shipped can run agents\n  Scenario: A wake on Shipped finds its policy\n    Given Shipped has the tenant id shipped and an agent policy\n    When the release catalog agent is woken\n    Then its run records the policy version and rung, not no_site_policy",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T12:56:51.934497Z",
+  "updated_at": "2026-12-11T12:56:51.934519Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

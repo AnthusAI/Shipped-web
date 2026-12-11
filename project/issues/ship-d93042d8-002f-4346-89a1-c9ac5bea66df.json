@@ -1,0 +1,20 @@
+{
+  "id": "ship-d93042d8-002f-4346-89a1-c9ac5bea66df",
+  "title": "Cataloging procedure and agent definition",
+  "description": "procedures/release_catalog.tac (gpt-6-luna) and papyrus-site-agents/shipped-release-catalog.yaml: wakes on Reference accepted in knowledge-corpus-shipped; decides whether the Reference announces a release; dedupes on maker + released thing + version against Release Stories and Concepts; adds the Reference as evidence to the match or creates a Release draft with suggested scores and suggested stars. Operations exactly: stories_create, stories_set_slug, stories_save_version, stories_link_reference, ratings_suggest. Never publishes.\n\nAcceptance:\nFeature: The release cataloging agent\n  Scenario: A Reference that announces a new release becomes a Release draft\n    Given an accepted Reference announcing Acme Voice 2.0 and no Release for it\n    When the agent runs at the rung draft\n    Then a Release draft exists at reporting with maker Acme, the Reference linked as based_on and suggested stars\n  Scenario: A Reference about a catalogued release becomes evidence\n    Given a Release for Acme Voice 2.0\n    When an accepted Reference about Acme Voice 2.0 arrives\n    Then the Reference is linked as cited and a new draft version adds an evidence row, and no second Release is created\n  Scenario: A Reference that announces no release changes nothing\n    Then the run ends nothing with the reason not_a_release\n  Scenario: The definition lists exactly what the procedure calls\n    Then papyrus procedures validate-definitions passes and the operations equal the tools the procedure uses",
+  "type": "story",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T12:56:51.914829Z",
+  "updated_at": "2026-12-11T12:56:57.553053Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
