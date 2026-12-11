@@ -83,6 +83,16 @@
             "key": "version-update",
             "label": "Version update",
             "meaning": "A new version of something the maker released before."
+          },
+          {
+            "key": "tool-sdk",
+            "label": "Tool or SDK",
+            "meaning": "A library, SDK, command-line tool or framework for building with models."
+          },
+          {
+            "key": "dataset",
+            "label": "Dataset",
+            "meaning": "A dataset or benchmark released for training or evaluation."
           }
         ]
       },
