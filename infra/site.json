@@ -4,7 +4,7 @@
   "repository": "https://github.com/AnthusAI/Shipped-web",
   "brand": "shipped",
   "frontend": "markus-static",
-  "papyrusVersion": "6.6.1",
+  "papyrusVersion": "6.7.1",
   "aws": {
     "profile": "papyrus-production",
     "accountId": "712236451410",
@@ -31,21 +31,6 @@
     "cliOnFederationClient": true,
     "mcp": {
       "enabled": true,
-      "oauthClients": {
-        "antigravity": [
-          "https://antigravity.google/oauth-callback",
-          "https://antigravity.google.com/oauth/callback"
-        ],
-        "claude": [
-          "https://claude.ai/api/mcp/auth_callback"
-        ],
-        "claude-code": [
-          "http://localhost:8977/callback"
-        ],
-        "codex": [
-          "http://127.0.0.1:8978/callback"
-        ]
-      },
       "renewableStaff": true
     }
   },
