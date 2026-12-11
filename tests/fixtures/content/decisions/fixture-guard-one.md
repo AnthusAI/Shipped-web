@@ -1,4 +1,5 @@
 ---
+type: release
 title: "Fixture: a guard model that shipped"
 date: 2026-10-18
 releasedOn: 2026-10-18

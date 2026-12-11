@@ -24,6 +24,13 @@ NEWSLETTER_LISTS_PATH = Path(__file__).with_name("newsletter-lists.json")
 ROUNDUP_ARCHIVE_PATH = "/roundup/"
 ROUNDUP_SECTION = "roundup"
 WIKI_ITEM_TYPE = "wiki_page"
+RELEASE_STORY_TYPE = "release"
+ARTICLE_STORY_TYPE = "article"
+POST_STORY_TYPE = "post"
+POST_TYPE_GROUP = f"type:{POST_STORY_TYPE}"
+STORY_TYPE_LABELS = {RELEASE_STORY_TYPE: "Release", ARTICLE_STORY_TYPE: "Article", POST_STORY_TYPE: "Post"}
+COMMENTARY_STORY_TYPES = (ARTICLE_STORY_TYPE, POST_STORY_TYPE)
+CARD_TITLE_OPENING = re.compile(r'<h\d class="markus-card-title">')
 READER_SCRIPT_PATH = "/_plugins/papyrus-reader@1.js"
 READER_STYLESHEET_PATH = "/_plugins/papyrus-reader@1.css"
 PROPOSALS_SCRIPT_PATH = "/assets/shipped-proposals.js"
@@ -81,8 +88,8 @@ AGENT_SCORING_NOTICE = "Scored by an AI research pass from the linked sources; a
 SCORING_POLICY_PATH = "/policies/#scores"
 RANKING_POLICY_PATH = "/policies/#ranking"
 BOARD_HELP_TEXT = (
-    "Newest first. Each signal is Available, Verified or Announced. "
-    "Upvotes and ratings from readers are counted apart, on each signal."
+    "Newest first. Each Release is Available, Verified or Announced; Articles and Posts have no status. "
+    "Upvotes and ratings from readers are counted apart, on each Release."
 )
 READER_KEY_TEXT = (
     "Upvotes count the readers who want this seen. Ratings are 1 to 5 scores on the four dimensions, counted apart from upvotes. "
@@ -779,6 +786,8 @@ def _article_with_status(html, item, summary):
 def item_decorator(html, summary, site=None):
     if summary.type in (WIKI_ITEM_TYPE, PAGE_ITEM_TYPE):
         return html
+    if summary.type == POST_STORY_TYPE:
+        return html
     if _is_story(summary):
         return _story_page_html(html, summary, site)
     item = _read_item(summary)
@@ -802,7 +811,7 @@ def item_decorator(html, summary, site=None):
 
 
 def _date_label(summary):
-    published = _text(_read_item(summary)["released_on"]) or _text(summary.published_at)
+    published = _sort_date(summary)
     if not published:
         return ""
     try:
@@ -812,13 +821,16 @@ def _date_label(summary):
 
 
 def _board_row_html(position, summary, entry, section_label, site=None):
-    item = _read_item(summary)
+    story_type = _story_type(summary)
+    is_release = story_type == RELEASE_STORY_TYPE
     date_label = _date_label(summary)
+    stamp_html = _stamp_html(_read_item(summary)["verdict"]) if is_release else ""
+    reader_html = _board_reader_html(summary) if is_release else ""
     return (
         '<li class="board-row">'
-        f'<div class="board-status">{_stamp_html(item["verdict"])}</div>'
+        f'<div class="board-status">{_story_type_label_html(story_type)}{stamp_html}</div>'
         f'<div class="board-main"><a class="board-title" href="{escape(entry.url, quote=True)}">{escape(entry.title)}</a>'
-        f'{_board_reader_html(summary)}</div>'
+        f'{reader_html}</div>'
         f'<span class="board-section">&sect; {escape(section_label)}</span>'
         f'<span class="board-date">{escape(date_label)}</span>'
         "</li>"
@@ -826,17 +838,22 @@ def _board_row_html(position, summary, entry, section_label, site=None):
 
 
 def _sort_date(summary):
-    return _read_item(summary)["released_on"] or _text(summary.published_at) or ""
+    return _read_item(summary)["released_on"] or _text(summary.published_at) or _date_text((summary.front_matter or {}).get("date")) or ""
 
 
-def _board_pairs(page, keep):
+def _board_pairs(page, keep, with_commentary=False):
     section_labels = {section.name: section.label for section in page.settings.sections}
     entries_by_id = {entry.item_id: entry for entry in page.entries if entry.url}
-    pairs = [
-        (summary, entries_by_id[summary.item_id], section_labels[summary.section])
-        for summary in page.summaries
-        if summary.section in section_labels and summary.section != ROUNDUP_SECTION and summary.type != WIKI_ITEM_TYPE and not _is_story(summary) and summary.item_id in entries_by_id and keep(summary)
-    ]
+    pairs = []
+    for summary in page.summaries:
+        entry = entries_by_id.get(summary.item_id)
+        story_type = _story_type(summary)
+        if entry is None or story_type is None or not keep(summary):
+            continue
+        if story_type == RELEASE_STORY_TYPE and summary.section in section_labels:
+            pairs.append((summary, entry, section_labels[summary.section]))
+        elif with_commentary and story_type in COMMENTARY_STORY_TYPES and entry.section is not None:
+            pairs.append((summary, entry, entry.section.label))
     pairs.sort(key=lambda triple: (_sort_date(triple[0]), triple[0].slug), reverse=True)
     return pairs
 
@@ -856,7 +873,7 @@ def _more_links_html(page):
 
 
 def _desk_board(page, attributes):
-    pairs = _board_pairs(page, lambda summary: True)
+    pairs = _board_pairs(page, lambda summary: True, with_commentary=attributes.get("commentary") == "true")
     if not pairs:
         return ""
     limit = int(attributes.get("limit", BOARD_ROW_LIMIT))
@@ -952,7 +969,7 @@ def _topic_board(page, attributes):
 
 
 WIKI_SECTION = "wiki"
-LANDING_EXCLUDED_SECTIONS = {ROUNDUP_SECTION, WIKI_SECTION, "stories"}
+LANDING_EXCLUDED_SECTIONS = {ROUNDUP_SECTION, WIKI_SECTION, "stories", POST_TYPE_GROUP}
 CONCEPT_SIGNAL_LIMIT = 10
 CONCEPT_NEIGHBOUR_LIMIT = 6
 LANDING_CONCEPT_LIMIT = 6
@@ -2072,8 +2089,6 @@ STORY_VOTE_SUBJECT_TYPE = "story"
 APPROVED_STORIES_MEMO = "shipped-approved-stories"
 STORY_APPROVED_STATUS = "approved"
 STORY_AGENT_AUTHOR = "agent"
-STORY_HOME_ALSO_LIMIT = 2
-STORY_HOME_LEAD_PAIR_LIMIT = 3
 STORY_CITATION_MARKER = re.compile(r"\[(\d+)\]")
 STORY_HTML_TAG = re.compile(r"(<[^>]*>)")
 STORY_PROJECTION_PATH = Path(__file__).with_name("projection.json")
@@ -2084,32 +2099,6 @@ STORY_ARROW_SVG = (
 STORY_PROPOSAL_TAG_SVG = (
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
     '<path d="M10.5 2.5l3 3-8 8H2.5v-3z"/></svg>'
-)
-HOME_LEAD_PLACEHOLDER_HTML = (
-    '<article class="front-lead is-placeholder" aria-labelledby="front-lead-h">\n'
-    '<span class="placeholder-tag">Placeholder</span>\n'
-    '<div class="front-lead-figure" role="img" aria-label="Lead image: three lines of descent between decision models">\n'
-    '<span class="front-lineage-from">[Later model]</span><svg viewBox="0 0 60 12" width="60" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 6h52"/><path d="M48 1l7 5-7 5"/></svg><span class="front-lineage-to">[Earlier model]</span>\n'
-    '<span class="front-lineage-from">[Later model]</span><svg viewBox="0 0 60 12" width="60" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 6h52"/><path d="M48 1l7 5-7 5"/></svg><span class="front-lineage-to">[Earlier model]</span>\n'
-    '<span class="front-lineage-from">[Later model]</span><svg viewBox="0 0 60 12" width="60" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 6h52"/><path d="M48 1l7 5-7 5"/></svg><span class="front-lineage-to">[Earlier model]</span>\n'
-    '<p class="front-lead-caption">Three “built on” relations from the map · Figure: Shipped map, Edited by AI</p>\n'
-    '</div>\n'
-    '<div class="front-lead-labels"><span class="cintillo">Lead story</span><span class="kicker">§ Decisions in the wild</span></div>\n'
-    '<h1 id="front-lead-h"><a href="/topics/decision-models/">Decision models are starting to have family trees</a></h1>\n'
-    '<p class="front-lead-standfirst">Three decision models released since [date] say whose weights they started from. The map now draws those lines, and a new concept is waiting for your vote.</p>\n'
-    '<p class="front-provenance"><span class="front-ai-mark">AI</span><span>Edited by AI</span><span aria-hidden="true">·</span><span><b>[n]</b> reader votes</span><span aria-hidden="true">·</span><span>Approved by <b>[editor]</b> on [date]</span></p>\n'
-    '<p class="front-chips"><span class="entity-chip"><i>topic</i>Decision models</span><span class="entity-chip"><i>task</i>[task]</span><span class="entity-chip"><i>model</i>[model]</span><span class="entity-chip"><i>maker</i>[maker]</span></p>\n'
-    '</article>'
-)
-HOME_ALSO_PLACEHOLDER_HTML = (
-    '<section class="front-stories is-placeholder" aria-labelledby="front-stories-h">\n'
-    '<span class="placeholder-tag">Placeholder</span>\n'
-    '<div class="front-section-heading"><span class="cintillo">Stories</span><h2 id="front-stories-h">Also on the map this week</h2></div>\n'
-    '<div class="front-story-grid">\n'
-    '<article class="front-story"><span class="kicker">§ [Section]</span><h3><a href="/new/">[Story headline]</a></h3><p>[One-sentence standfirst, written by AI.]</p><p class="front-provenance"><span class="front-ai-mark">AI</span><span>Edited by AI</span><span aria-hidden="true">·</span><span>Approved by <b>[editor]</b> on [date]</span></p><p class="front-chips"><span class="entity-chip"><i>cluster</i>[cluster]</span><span class="entity-chip"><i>model</i>[model]</span></p></article>\n'
-    '<article class="front-story"><span class="kicker">§ [Section]</span><h3><a href="/new/">[Story headline]</a></h3><p>[One-sentence standfirst, written by AI.]</p><p class="front-provenance"><span class="front-ai-mark">AI</span><span>Edited by AI</span><span aria-hidden="true">·</span><span>Approved by <b>[editor]</b> on [date]</span></p><p class="front-chips"><span class="entity-chip"><i>cluster</i>[cluster]</span><span class="entity-chip"><i>model</i>[model]</span></p></article>\n'
-    '</div>\n'
-    '</section>'
 )
 
 
@@ -2125,6 +2114,18 @@ def _story_front(summary):
 
 def _is_story(summary):
     return _story_front(summary).get("kind") == STORY_KIND
+
+
+def _story_type(summary):
+    if summary.type == POST_STORY_TYPE:
+        return POST_STORY_TYPE
+    if summary.type in (WIKI_ITEM_TYPE, PAGE_ITEM_TYPE) or summary.section == ROUNDUP_SECTION:
+        return None
+    return ARTICLE_STORY_TYPE if _is_story(summary) else RELEASE_STORY_TYPE
+
+
+def _story_type_label_html(story_type):
+    return f'<span class="type-label type-label-{story_type}">{STORY_TYPE_LABELS[story_type]}</span>'
 
 
 def _story_mapping(front, key):
@@ -2350,72 +2351,6 @@ def _story_page_html(html, summary, site):
     )
 
 
-def _home_lead_figure_html(story):
-    pairs = story["pairs"][:STORY_HOME_LEAD_PAIR_LIMIT]
-    if not pairs:
-        return ""
-    arrow = (
-        '<svg viewBox="0 0 60 12" width="60" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">'
-        '<path d="M0 6h52"/><path d="M48 1l7 5-7 5"/></svg>'
-    )
-    cells = "".join(
-        f'<span class="front-lineage-from">{escape(pair["child"])}</span>{arrow}<span class="front-lineage-to">{escape(pair["parent"])}</span>'
-        for pair in pairs
-    )
-    relations = len(story["pairs"])
-    noun = "relation" if relations == 1 else "relations"
-    description = escape(_story_pairs_description(pairs), quote=True)
-    return (
-        f'<div class="front-lead-figure" role="img" aria-label="Lead image, built-on lines of descent: {description}">{cells}'
-        f'<p class="front-lead-caption">{relations} “built on” {noun} from the map. Each model points to the model it is built on · Figure: Shipped map</p></div>'
-    )
-
-
-def _home_story_tail_html(story, site):
-    chips = _entity_chips_html(story["concepts"], site)
-    return f'<p class="front-provenance">{_story_provenance_html(story, "front")}</p>' + (f'<p class="front-chips">{chips}</p>' if chips else "")
-
-
-def _home_lead_html(story, site):
-    standfirst = f'<p class="front-lead-standfirst">{escape(story["standfirst"])}</p>' if story["standfirst"] else ""
-    return (
-        '<article class="front-lead" aria-labelledby="front-lead-h">'
-        f'{_home_lead_figure_html(story)}'
-        f'<div class="front-lead-labels"><span class="cintillo">Lead story</span><span class="kicker">&sect; {escape(_story_section_label(story))}</span></div>'
-        f'<h1 id="front-lead-h"><a href="{escape(story["url"], quote=True)}">{escape(story["title"])}</a></h1>'
-        f'{standfirst}{_home_story_tail_html(story, site)}</article>'
-    )
-
-
-def _home_also_story_html(story, site):
-    standfirst = f'<p>{escape(story["standfirst"])}</p>' if story["standfirst"] else ""
-    return (
-        f'<article class="front-story"><span class="kicker">&sect; {escape(_story_section_label(story))}</span>'
-        f'<h3><a href="{escape(story["url"], quote=True)}">{escape(story["title"])}</a></h3>'
-        f'{standfirst}{_home_story_tail_html(story, site)}</article>'
-    )
-
-
-def _home_also_html(stories, site):
-    cards = "".join(_home_also_story_html(story, site) for story in stories)
-    return (
-        '<section class="front-stories" aria-labelledby="front-stories-h">'
-        '<div class="front-section-heading"><span class="cintillo">Stories</span><h2 id="front-stories-h">Also on the map this week</h2></div>'
-        f'<div class="front-story-grid">{cards}</div></section>'
-    )
-
-
-def _stories_block(page, attributes):
-    part = attributes.get("part")
-    stories = _approved_stories(page)
-    if part == "lead":
-        return _home_lead_html(stories[0], page.site) if stories else HOME_LEAD_PLACEHOLDER_HTML
-    if part == "also":
-        also = stories[1 : 1 + STORY_HOME_ALSO_LIMIT]
-        return _home_also_html(also, page.site) if also else HOME_ALSO_PLACEHOLDER_HTML
-    raise ValueError(f"unknown stories part {part!r}")
-
-
 def _landing_lead_story_html(story):
     standfirst = f'<p>{escape(story["standfirst"])}</p>' if story["standfirst"] else ""
     return (
@@ -2535,8 +2470,6 @@ def block(name, attributes, page):
         return _desk_board(page, attributes)
     if name == "front":
         return _front_block(page, attributes)
-    if name == "stories":
-        return _stories_block(page, attributes)
     if name == "topic-board":
         return _topic_board(page, attributes)
     if name == "concept-stories":
@@ -2579,9 +2512,20 @@ FRONT_NEWSLETTER_DEK = "New arrivals in machine learning. One email on Fridays."
 FRONT_NEWSLETTER_FORM_ID = "front-page"
 
 
+def card(entry, page, tier=None):
+    identity = page.settings.identity
+    html = page.components.card(entry, date_format=identity.date_format, locale=identity.date_locale, tier=tier)
+    story_type = _story_type(entry.summary)
+    if story_type is None:
+        return html
+    stamp_html = _stamp_html(_read_item(entry.summary)["verdict"]) if story_type == RELEASE_STORY_TYPE else ""
+    type_line = f'<p class="type-line">{_story_type_label_html(story_type)}{stamp_html}</p>'
+    return CARD_TITLE_OPENING.sub(lambda opening: type_line + opening.group(0), html, count=1)
+
+
 def _front_signal_count_html(page):
     count = len(_board_pairs(page, lambda summary: True))
-    label = "signal" if count == 1 else "signals"
+    label = "release" if count == 1 else "releases"
     return f'<span class="front-stat"><b>{count}</b> {label}</span>'
 
 

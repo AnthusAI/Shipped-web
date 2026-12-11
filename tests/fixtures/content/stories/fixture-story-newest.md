@@ -3,6 +3,7 @@ title: "Fixture story: guard models now name their parents"
 standfirst: "Two fictional guard models say which weights they started from, and the map now draws those lines."
 section: decisions
 kind: story
+date: 2026-10-22
 concepts:
   - {kind: task, name: fixture task}
   - {kind: model, name: Fixture Guard Two}
