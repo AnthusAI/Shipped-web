@@ -21,7 +21,9 @@ Read `README.md` first. This repository holds only Shipped's configuration, them
 | Weekly knowledge run (cloud, unattended) | Papyrus scheduled container job | Papyrus `docs/knowledge-cloud-run.md` |
 | GA4 and consent | `web/projection.json` `chrome.ga_measurement_id` and `chrome.consent_mode` | Papyrus `docs/site-hosting.md` "Analytics" |
 
-Not used by Shipped today: monitoring and the router, the shared relevance Cyclotron, the procedure runner and Tactus procedures, automations, review requests and the Notification Center. See the Papyrus docs if a task needs them.
+**Release catalog (epic ship-500224):** the agent `shipped-release-catalog` (`papyrus-site-agents/shipped-release-catalog.yaml`) runs the Tactus procedure `shipped.release.catalog` (`procedures/release_catalog.tac`, registered in `papyrus-site-procedures.json`) for each Reference accepted into the corpus `knowledge-corpus-shipped`. It writes Release drafts and suggested stars only. Its identifier follows the skill `.claude/skills/release-catalog/SKILL.md`. Everything it may answer (identity fields, sections, agent verdicts, evidence kinds, classification dimensions, the stars rule) is site data in `web/release-catalog.json`, beside `web/scoring.json`; the skill folder links to both and to `web/projection.json`, so there is one copy. Change the data, never the procedure, to add or change a dimension. A person adopts the agent and sets its rung.
+
+Not used by Shipped today: the shared relevance Cyclotron's procedure triggers, review requests and the Notification Center. See the Papyrus docs if a task needs them.
 
 ## Development policy (Ryan, 2026-11-04)
 

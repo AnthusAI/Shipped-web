@@ -13,8 +13,6 @@ KNOWLEDGE_DIRECTORY = REPOSITORY_ROOT / "tests" / "fixtures" / "knowledge"
 NEWEST_TITLE = "Fixture story: guard models now name their parents"
 OLDER_TITLE = "Fixture story: open weights for fictional speech"
 PENDING_MARKERS = ("PENDING-STORY-MUST-NOT-RENDER", "PENDING-STANDFIRST-MUST-NOT-RENDER", "PENDING-BODY-MUST-NOT-RENDER", "Pending Concept Name", "pending-proposal")
-HOME_LEAD_PLACEHOLDER = "Decision models are starting to have family trees"
-HOME_ALSO_PLACEHOLDER = "[Story headline]"
 SECTION_LEAD_PLACEHOLDER = "The lead story for this section will appear here"
 
 
@@ -138,26 +136,14 @@ class StoriesProjectionTest(unittest.TestCase):
         self.assertNotIn("placeholder-tag", react)
         self.assertNotIn("disabled", react)
 
-    def test_the_home_lead_is_the_newest_approved_story_and_the_next_one_is_also_on_the_map(self):
+    def test_the_home_lists_approved_articles_with_the_posts_and_never_the_pending_one(self):
         home = _page(self.output_directory, "")
-        lead = re.search(r'<article class="front-lead".*?</article>', home, re.S).group(0)
-        self.assertIn(NEWEST_TITLE, lead)
-        self.assertNotIn(OLDER_TITLE, lead)
-        self.assertIn("front-lead-figure", lead)
-        self.assertIn('<span class="front-lineage-from">Fixture Guard Two</span><svg', lead)
-        self.assertIn('</svg><span class="front-lineage-to">Fixture Guard One</span>', lead)
-        self.assertIn("Each model points to the model it is built on", lead)
-        self.assertIn("Fixture Guard One", lead)
-        self.assertIn("Drafted by AI", lead)
-        self.assertIn("Approved by <b>fixture-editor</b>", lead)
-        self.assertIn('href="/wiki/task-fixture-task/"', lead)
-        self.assertNotIn("is-placeholder", lead)
-        also = re.search(r'<section class="front-stories".*?</section>', home, re.S).group(0)
-        self.assertIn(OLDER_TITLE, also)
-        self.assertNotIn(NEWEST_TITLE, also)
-        self.assertNotIn("is-placeholder", also)
-        self.assertNotIn(HOME_LEAD_PLACEHOLDER, home)
-        self.assertNotIn(HOME_ALSO_PLACEHOLDER, home)
+        strip = re.search(r'<section class="front-stories".*?</section>', home, re.S).group(0)
+        for title in (NEWEST_TITLE, OLDER_TITLE):
+            self.assertIn(title, strip)
+        self.assertIn("Article</span>", strip)
+        self.assertIn("Post</span>", strip)
+        self.assertNotIn("is-placeholder", strip)
 
     def test_each_section_landing_leads_with_its_newest_approved_story_or_the_placeholder(self):
         decisions = _page(self.output_directory, "decisions")
@@ -168,10 +154,11 @@ class StoriesProjectionTest(unittest.TestCase):
         self.assertIn(SECTION_LEAD_PLACEHOLDER, shipped)
         self.assertIn("landing-lead is-placeholder", shipped)
 
-    def test_stories_are_not_counted_as_signals_or_listed_on_the_signal_board(self):
+    def test_stories_are_listed_on_the_board_as_articles_but_not_counted_as_releases(self):
         new_board = _page(self.output_directory, "new")
-        self.assertNotIn(NEWEST_TITLE, new_board)
-        self.assertNotIn(OLDER_TITLE, new_board)
+        self.assertIn(NEWEST_TITLE, new_board)
+        self.assertIn(OLDER_TITLE, new_board)
+        self.assertIn('type-label-article">Article', new_board)
 
 
 @unittest.skipUnless(
@@ -183,7 +170,7 @@ class StoriesFallbackTest(unittest.TestCase):
     def setUpClass(cls):
         cls.content_directory = Path(tempfile.mkdtemp(prefix="shipped-stories-content-"))
         shutil.copytree(FIXTURE_DIRECTORY, cls.content_directory, dirs_exist_ok=True)
-        for approved in ("fixture-story-newest.md", "fixture-story-older.md"):
+        for approved in ("fixture-story-newest.md", "fixture-story-older.md", "fixture-story-third.md"):
             (cls.content_directory / "stories" / approved).unlink()
         cls.output_directory = _project(cls.content_directory)
 
@@ -192,12 +179,11 @@ class StoriesFallbackTest(unittest.TestCase):
         shutil.rmtree(cls.output_directory, ignore_errors=True)
         shutil.rmtree(cls.content_directory, ignore_errors=True)
 
-    def test_with_only_a_pending_story_the_home_placeholders_stay(self):
+    def test_with_only_a_pending_story_the_home_strip_lists_posts_and_no_article(self):
         home = _page(self.output_directory, "")
-        self.assertIn('<article class="front-lead is-placeholder"', home)
-        self.assertIn(HOME_LEAD_PLACEHOLDER, home)
-        self.assertIn('<section class="front-stories is-placeholder"', home)
-        self.assertIn(HOME_ALSO_PLACEHOLDER, home)
+        strip = re.search(r'<section class="front-stories".*?</section>', home, re.S).group(0)
+        self.assertNotIn("Article</span>", strip)
+        self.assertIn("Post</span>", strip)
 
     def test_with_only_a_pending_story_every_section_landing_keeps_its_placeholder(self):
         for section in ("shipped", "open-weights", "decisions"):

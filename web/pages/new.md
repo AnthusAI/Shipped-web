@@ -19,7 +19,7 @@
 <nav class="view-tabs" aria-label="Views"><a href="/">Front</a><a href="/new/" aria-current="page">New</a><a href="/rising/">Rising</a></nav>
 ::endraw
 
-::include{kind="block" name="desk-board" depends="*" limit="200" level="1"}
+::include{kind="block" name="desk-board" depends="*" limit="200" level="1" commentary="true"}
 
 ::raw
 </div>

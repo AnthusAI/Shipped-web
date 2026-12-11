@@ -3,6 +3,7 @@ title: "Fixture story: open weights for fictional speech"
 standfirst: "A fictional open-weights speech model lands with its licence stated up front."
 section: open-weights
 kind: story
+date: 2026-10-17
 concepts:
   - {kind: model, name: Fixture Voice One}
   - {kind: topic, name: Open TTS}
