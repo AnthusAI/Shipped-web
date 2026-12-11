@@ -19,5 +19,5 @@ Feature: The release cataloguing agent
   Scenario: The release catalogue is site data the procedure reads through the skill folder
     Then the skill folder's release-catalog.json, scoring.json and projection.json are the files in web
     And the release catalogue names the Story type release and only sections the site declares
-    And every classification dimension in the release catalogue lists its own values
-    And the procedure names no section, verdict or classification value of its own
+    And every classification dimension in the release catalogue lists its own values, or is answered with Concept tags
+    And the procedure names no section, verdict, identity field, date, dimension or value of its own

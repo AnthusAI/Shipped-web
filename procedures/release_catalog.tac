@@ -51,6 +51,11 @@ Toolset "papyrus_link_story_reference" {
     modules = {"papyrus_newsroom.tactus_tools"}
 }
 
+Toolset "papyrus_link_concepts" {
+    type = "plugin",
+    modules = {"papyrus_newsroom.tactus_tools"}
+}
+
 Toolset "papyrus_suggest_story_rating" {
     type = "plugin",
     modules = {"papyrus_newsroom.tactus_tools"}
@@ -75,6 +80,8 @@ you never write anything. Answer only with fields, dimensions and values the sit
         verdict = field.string{required = true},
         evidence_kind = field.string{required = true},
         classification = field.object{required = true},
+        concepts = field.object{required = true},
+        dates = field.object{required = true},
         scores = field.object{required = true},
         score_notes = field.object{required = true},
         entities = field.array{required = true},
@@ -135,25 +142,58 @@ local function allowed_classification(catalog, answered)
     local kept = {}
     for _, dimension in ipairs((catalog.classification or {}).dimensions or {}) do
         local given = answered[dimension.key]
-        local values = {}
-        for _, value in ipairs(dimension.values or {}) do
-            values[value.key] = true
-        end
-        if dimension.multiple and type(given) ~= "string" and given ~= nil then
-            local chosen = {}
-            for _, value in ipairs(json.decode(json.encode(given))) do
-                if values[value] then
-                    table.insert(chosen, value)
+        if not dimension.concepts and given ~= nil then
+            local values = {}
+            for _, value in ipairs(dimension.values or {}) do
+                values[value.key] = true
+            end
+            if dimension.multiple and type(given) ~= "string" then
+                local chosen = {}
+                for _, value in ipairs(json.decode(json.encode(given))) do
+                    if values[value] then
+                        table.insert(chosen, value)
+                    end
                 end
+                if #chosen > 0 then
+                    kept[dimension.key] = chosen
+                end
+            elseif values[text(given)] then
+                kept[dimension.key] = text(given)
             end
-            if #chosen > 0 then
-                kept[dimension.key] = chosen
-            end
-        elseif given ~= nil and values[text(given)] then
-            kept[dimension.key] = text(given)
         end
     end
     return kept
+end
+
+-- The site's dates (release-catalog.json dates), each a YYYY-MM-DD day. A later date is kept only when it is after the first one: the second date
+-- (available) is recorded only when it differs from the announcement.
+local function allowed_dates(catalog, answered)
+    local kept, first = {}, nil
+    for position, date_spec in ipairs(catalog.dates or {}) do
+        local value = text(answered[date_spec.key])
+        if value:match("^%d%d%d%d%-%d%d%-%d%d$") and (position == 1 or (first ~= nil and value > first)) then
+            kept[date_spec.key] = value
+            if position == 1 then
+                first = value
+            end
+        end
+    end
+    return kept
+end
+
+-- The accepted Concepts the identifier named for each concept dimension (release-catalog.json, "concepts": true), as node keys or names.
+local function concept_names(catalog, answered)
+    local names = {}
+    for _, dimension in ipairs((catalog.classification or {}).dimensions or {}) do
+        if dimension.concepts and answered[dimension.key] ~= nil then
+            for _, name in ipairs(json.decode(json.encode(answered[dimension.key]))) do
+                if text(name) ~= "" then
+                    table.insert(names, text(name))
+                end
+            end
+        end
+    end
+    return names
 end
 
 -- Scores on the site's rating dimensions, 1 to 5 in halves; anything else is left out.
@@ -238,17 +278,20 @@ Catalogue the Reference %s for Shipped.
 
 The site's data (answer only with what it names):
 Identity fields: %s
+Dates: %s
 Sections a Release may be filed under: %s
 Verdicts you may give: %s
 Evidence kinds: %s
 Classification dimensions: %s
 Rating dimensions to score: %s
 
-Return is_release and your reason. If it announces a release: identity (an object keyed by the identity fields), section, verdict, evidence_kind,
-classification (an object keyed by dimension key; empty when there are no dimensions), scores and score_notes (objects keyed by rating dimension),
+Return is_release and your reason. If it announces a release: identity (an object keyed by the identity fields), dates (an object keyed by the date
+fields, YYYY-MM-DD, only dates the evidence states), section, verdict, evidence_kind, classification (an object keyed by each dimension that lists
+values, holding one of its value keys), concepts (an object keyed by each dimension marked concepts, holding a list of accepted Concept node keys you
+found with papyrus_search_concepts; never a Concept you did not find), scores and score_notes (objects keyed by rating dimension),
 entities, title, summary and body as the skill says. same_release_story is the lineage id of an existing Release the knowledge base showed you that
 is the same release (same maker, same thing, same version), or empty.
-]], reference_id, json.encode(catalog.identity), json.encode(sections), json.encode(catalog.agentVerdicts), json.encode(catalog.evidenceKinds),
+]], reference_id, json.encode(catalog.identity), json.encode(catalog.dates or {}), json.encode(sections), json.encode(catalog.agentVerdicts), json.encode(catalog.evidenceKinds),
             json.encode((catalog.classification or {}).dimensions or {}), json.encode(scoring.dimensions)))
 
         if not decision.is_release then
@@ -298,6 +341,11 @@ is the same release (same maker, same thing, same version), or empty.
             local upgraded = contains((catalog.agentVerdictMoves or {})[text(front.verdict)], verdict)
             if upgraded then
                 front.verdict = verdict
+                for key, value in pairs(allowed_dates(catalog, decision.dates)) do
+                    if front[key] == nil or front[key] == "" then
+                        front[key] = value
+                    end
+                end
             end
             Tool.get("papyrus_link_story_reference")({story = existing.lineageId, reference = reference_id, role = "cited", author_label = AUTHOR})
             local saved = Tool.get("papyrus_save_story_version")({story = existing.lineageId, body_markus = existing.bodyMarkus,
@@ -316,18 +364,47 @@ is the same release (same maker, same thing, same version), or empty.
         for key, value in pairs(identity) do
             front[key] = value
         end
+        for key, value in pairs(allowed_dates(catalog, decision.dates)) do
+            front[key] = value
+        end
+        for _, field_spec in ipairs(catalog.identity) do
+            if field_spec.entityKind ~= nil and identity[field_spec.key] ~= "" then
+                local named = false
+                for _, entity in ipairs(front.entities) do
+                    if entity.kind == field_spec.entityKind and text(entity.name) == identity[field_spec.key] then
+                        named = true
+                    end
+                end
+                if not named then
+                    table.insert(front.entities, 1, {kind = field_spec.entityKind, name = identity[field_spec.key]})
+                end
+            end
+        end
         local free_slug = Tool.get("papyrus_find_story")({story = slug}).found and slug .. "-release" or slug
         local created = Tool.get("papyrus_create_story")({title = text(decision.title), section = section, author_label = AUTHOR, stage = catalog.stage,
             summary = text(decision.summary), based_on_references = reference_id, story_type = catalog.storyType})
         Tool.get("papyrus_set_story_slug")({story = created.lineageId, slug = free_slug, author_label = AUTHOR})
         local saved = Tool.get("papyrus_save_story_version")({story = created.lineageId, body_markus = text(decision.body),
             reason = "Release draft from " .. evidence_row.url, author_label = AUTHOR, front_matter_yaml = json.encode(front)})
+        local tags = concept_names(catalog, decision.concepts)
+        local tagged, untagged = {}, {}
+        if #tags > 0 then
+            local ok, outcome = pcall(function()
+                return Tool.get("papyrus_link_concepts")({target_kind = "story", target = created.lineageId, concepts = tags, author_label = AUTHOR,
+                    note = "Domain or modality, from the release cataloguer"})
+            end)
+            if ok then
+                tagged = tags
+            else
+                untagged = {concepts = tags, error = tostring(outcome)}
+            end
+        end
         local stars = suggested_stars(catalog.suggestedStars, scores)
         Tool.get("papyrus_suggest_story_rating")({story = created.lineageId, stars = stars, author_label = AUTHOR})
         return {summary = "Created the Release draft " .. created.lineageId .. " (" .. free_slug .. "), suggested " .. stars .. " stars.",
                 story = created.lineageId,
                 result = {reference = reference_id, story = created.lineageId, version = saved.versionId, slug = free_slug, section = section,
-                          verdict = verdict, suggestedStars = stars},
+                          verdict = verdict, suggestedStars = stars, conceptTags = tagged, conceptTagsRefused = untagged},
                 run_outcome = "acted", run_outcome_reason = "created"}
     end
 }

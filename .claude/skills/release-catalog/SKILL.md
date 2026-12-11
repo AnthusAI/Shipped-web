@@ -30,7 +30,9 @@ Fill every identity field in `release-catalog.json`, as the maker writes them:
 - **Section:** one of the sections in `release-catalog.json`, using each section's description in `projection.json`. A section is a topic, not a kind of release.
 - **Verdict:** only the verdicts listed in `agentVerdicts`. "available" only when the evidence shows anyone can use it today (weights downloadable, API or product open to sign-up). Otherwise "announced". "verified" is an editor's, never yours.
 - **Evidence kind:** the kind from `evidenceKinds` that best describes this Reference.
-- **Classification:** for each dimension in `classification.dimensions`, pick from its own values only. A dimension the evidence does not settle is left out. If there are no dimensions, return an empty classification.
+- **Dates:** each date in `dates`, as YYYY-MM-DD, only when the evidence states it. Give the available date only when it is later than the announcement.
+- **Classification:** for each dimension in `classification.dimensions` that lists values, pick one of its own values only. A dimension the evidence does not settle is left out.
+- **Concept dimensions:** a dimension marked `concepts` (domain or modality) is answered with accepted Concepts, never free text: search with `papyrus_search_concepts` (for example "speech", "vision", "coding", "agents") and give the node keys you found. Never name a Concept the search did not return.
 - **Scores:** for each rating dimension in `scoring.json`, a score from 1 to 5 (halves allowed) answering its question from the evidence, with a one-line note. These are a first pass that a person checks. Score low when the evidence is thin; do not reward hype.
 - **Entities:** the tasks, models, platforms and datasets the Reference names, each as `{kind, name}`.
 

@@ -87,23 +87,27 @@ def release_catalogue_sections(context):
     assert {field["key"] for field in catalogue["identity"]} and len(catalogue["identity"]) >= 2
 
 
-@then("every classification dimension in the release catalogue lists its own values")
+@then("every classification dimension in the release catalogue lists its own values, or is answered with Concept tags")
 def release_catalogue_dimensions(context):
     dimensions = _catalogue(context)["classification"]["dimensions"]
     keys = [dimension["key"] for dimension in dimensions]
     assert len(keys) == len(set(keys)), keys
     for dimension in dimensions:
+        if dimension.get("concepts") is True:
+            assert "values" not in dimension, f"{dimension['key']} is answered with Concept tags, so it lists no values"
+            continue
         values = [value["key"] for value in dimension["values"]]
         assert values and len(values) == len(set(values)), dimension
 
 
-@then("the procedure names no section, verdict or classification value of its own")
+@then("the procedure names no section, verdict, identity field, date, dimension or value of its own")
 def procedure_names_no_data(context):
     source = _procedure_source("shipped.release.catalog")
     catalogue = _catalogue(context)
     words = set(context.projection_settings["urls"]["sections"]) | set(context.scoring["verdicts"])
     for dimension in catalogue["classification"]["dimensions"]:
-        words |= {dimension["key"], *(value["key"] for value in dimension["values"])}
+        words |= {dimension["key"], *(value["key"] for value in dimension.get("values", []))}
+    words |= {field["key"] for field in catalogue["identity"]} | {field["key"] for field in catalogue.get("dates", [])}
     words |= {dimension["key"] for dimension in context.scoring["dimensions"]}
     named = sorted(word for word in words if re.search(rf'"{re.escape(word)}"', source))
     assert not named, f"the procedure names site data itself: {named}"
