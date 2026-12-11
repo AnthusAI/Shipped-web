@@ -1,0 +1,60 @@
+{
+  "storyType": "release",
+  "stage": "reporting",
+  "sections": [
+    "open-weights",
+    "decisions",
+    "shipped"
+  ],
+  "identity": [
+    {
+      "key": "maker",
+      "label": "Maker",
+      "meaning": "Who released it, as the maker names itself."
+    },
+    {
+      "key": "product",
+      "label": "What was released",
+      "meaning": "The model, product or feature's own name, without the maker or the version."
+    },
+    {
+      "key": "version",
+      "label": "Version",
+      "meaning": "The version, size or date that tells this release from the maker's earlier ones; empty when it has none."
+    }
+  ],
+  "agentVerdicts": [
+    "announced",
+    "available"
+  ],
+  "agentVerdictMoves": {
+    "announced": [
+      "available"
+    ]
+  },
+  "evidenceKinds": [
+    "announcement",
+    "weights",
+    "model card",
+    "paper",
+    "code",
+    "docs",
+    "pricing",
+    "eval",
+    "data",
+    "demo"
+  ],
+  "classification": {
+    "dimensions": []
+  },
+  "suggestedStars": {
+    "default": 3,
+    "four": {
+      "minimumMean": 3.75,
+      "minimumScores": {
+        "useful": 4,
+        "ready": 3.5
+      }
+    }
+  }
+}

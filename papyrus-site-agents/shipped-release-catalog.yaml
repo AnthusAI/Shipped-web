@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: shipped-release-catalog
+version: 1
+responsibility: intake
+procedure: shipped.release.catalog
+wakes:
+  changes:
+    - {kind: Reference, change: accepted, filter: {corpusId: knowledge-corpus-shipped}}
+serialBy: subject
+paid: true
+safeToRepeat: false
+operations:
+  stories_create: draft
+  stories_set_slug: draft
+  stories_save_version: draft
+  stories_link_reference: draft
+  ratings_suggest: propose
+tier: work
+template:
+  trigger: A Reference in Shipped's corpus is accepted, by a person or by auto-accept (the Reference change feed's accepted change, filtered to the corpus knowledge-corpus-shipped). The wake arrives through the site's wake queue; nothing an acceptance does calls this agent. A monitor's delivery does not wake it, because a delivered Reference is still pending.
+  inputs: The accepted Reference (its title, address, curation summary and the start of its captured text), the knowledge base's Concepts and Stories for it, an existing Release found by its identity slug, the release-catalog skill and the site's data beside it (release-catalog.json, scoring.json, projection.json). Every section, verdict, dimension and value it may answer is named by that data, not by the procedure.
+  decision: Whether the Reference announces a release, and if so which one (the identity fields), whether that release is already catalogued, its section, its verdict (announced or available; verified is an editor's), its classification on the site's dimensions, first-pass scores on the rating dimensions, and the stars those scores suggest under the site's rule.
+  mayWrite:
+    - The run record
+    - A new Release Story at the stage reporting, based on the Reference, with its address set from the release's identity (draft)
+    - One draft version of that Story holding the entry's front matter and a short body (draft)
+    - On a Release that already exists, the Reference linked as cited and one draft version that adds its evidence row, and moves the verdict from announced to available when the evidence shows it (draft)
+    - A suggestion of three or four stars beside a new Release's rating, from the site's rule, for a person to confirm (propose)
+  mustNever:
+    - Publish or schedule a Story, or move its stage
+    - Write a rating, or suggest stars for a Story a person rated
+    - Give the verdict verified, or a section, dimension or value the site's data does not name
+    - Create a second Release for a release already catalogued
+    - 'Write above its rung: at observe it writes nothing but its run record'
+  seenAndReversed: The draft is on the board at reporting and in its editor, with its version history and its suggested stars beside the rating; the run is on the Automation page and in Today. A person edits, publishes or discards the draft, unlinks the Reference, or rates other stars.
+  records: One run record for each accepted Reference, with the policy version and rung, every gate answer, the decision (not a release, unidentified, created, added evidence, already evidence) and the Story and version it wrote.
+  fails: Closed. An unusable model answer, a section the data does not list, or a failed read writes nothing and ends failed; a Reference that announces no release, or does not say who released what, ends nothing with its reason; a write the rung does not allow is refused before it happens and the run ends asked or failed with the gate's answers on its record.
+  costAndBound: One identifier agent run on gpt-6-luna for each accepted Reference, at most 8 work turns and one report, inside the site's monthly budget and the automation's limits.
+  measured: How often an editor publishes a draft unchanged, edits it, discards it or merges it into another Release (a missed duplicate), and how often a suggested star rating is confirmed. No measure is built yet.
+  gherkin:
+    - release-catalog-agent.feature
