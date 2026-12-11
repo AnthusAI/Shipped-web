@@ -1,0 +1,20 @@
+{
+  "id": "ship-5f27eb88-6800-4e03-900c-fba1179f94a2",
+  "title": "Migrate the 70 signals to type release (dry run first)",
+  "description": "Held until the Release fields are final. Dry run lists every published article Story in open-weights and decisions (70 on 2026-12-11) and the 3 Stories that stay article. Apply after the site that renders release is released, as new versions published by an editor.\n\nAcceptance:\nFeature: Signals become Releases\n  Scenario: The dry run counts what would change\n    When the migration runs without --apply\n    Then it reports 70 to change and 3 to keep, and writes nothing\n  Scenario: A migrated signal keeps its address\n    Then each migrated Release answers at the same address as before",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T12:56:51.953731Z",
+  "updated_at": "2026-12-11T12:56:51.953756Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

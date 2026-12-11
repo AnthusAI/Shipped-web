@@ -1,0 +1,20 @@
+{
+  "id": "ship-655680da-69ce-441e-9476-c805d79fc91c",
+  "title": "Release Story type (projection, hooks, tests)",
+  "description": "Declare release beside article and post in web/projection.json (storyTypes, listings.types), so the newsroom offers it and the projector builds its pages. Releases in Shipped's declared sections keep their section addresses. The Release fields are held until Ryan picks the classification dimensions.\n\nAcceptance:\nFeature: Shipped offers three Story types\n  Scenario: The newsroom offers Release, Article and Post\n    Given the Shipped projection settings\n    Then the Story types are release, article and post\n  Scenario: A Release keeps its section address\n    Given a published Story of type release in the section open-weights with slug some-model\n    When the site is projected\n    Then its page is at /open-weights/some-model/ and renders as a signal page\n  Scenario: The release classification is site data\n    Given web/release-catalog.json names the classification dimensions and their values\n    Then no dimension or value is named in web/hooks.py or the procedure",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "ship-500224b8-eec8-457d-83db-0cf22eec403e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T12:56:51.877691Z",
+  "updated_at": "2026-12-11T12:56:51.877720Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
