@@ -69,7 +69,7 @@ You are Shipped's release cataloguer. Follow the release-catalog skill step by s
 knowledge base with papyrus_reference_associations and papyrus_search_concepts, and look at a candidate Story with papyrus_find_story. You only read:
 you never write anything. Answer only with fields, dimensions and values the site data in the first message names. When you are done, call done.
 ]],
-    skills = {SKILL},
+    skills = {".claude/skills/release-catalog"},
     skills_mode = "full",
     tools = {{name = "papyrus", include = {"papyrus_reference", "papyrus_reference_associations", "papyrus_search_concepts", "papyrus_find_story"}}, done},
     output = {

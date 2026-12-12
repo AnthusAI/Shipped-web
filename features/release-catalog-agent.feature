@@ -8,6 +8,7 @@ Feature: The release cataloguing agent
   Scenario: The definition is valid and names a registered procedure
     Then the agent definitions in papyrus-site-agents are valid
     And the definition "shipped-release-catalog" runs the procedure "shipped.release.catalog", which papyrus-site-procedures.json registers
+    And every registered procedure builds its registration plan with its skill files, as the deploy's seed-required step does
 
   Scenario: The agent wakes only on an accepted Reference in Shipped's corpus
     Then the definition "shipped-release-catalog" listens only for Reference "accepted" in the corpus "knowledge-corpus-shipped"
