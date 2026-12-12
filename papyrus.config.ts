@@ -45,7 +45,6 @@ export default defineSite({
         sendingDomain: "shipped.anth.us",
         fromAddress: "newsletter@shipped.anth.us",
         fromName: "Shipped",
-        itemUrlStyle: "directory",
         theme: {
           accent: "#1A1615",
           text: "#1A1615",
