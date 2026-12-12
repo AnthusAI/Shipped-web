@@ -111,3 +111,14 @@ def procedure_names_no_data(context):
     words |= {dimension["key"] for dimension in context.scoring["dimensions"]}
     named = sorted(word for word in words if re.search(rf'"{re.escape(word)}"', source))
     assert not named, f"the procedure names site data itself: {named}"
+
+
+@then("every registered procedure builds its registration plan with its skill files, as the deploy's seed-required step does")
+def registration_plans(context):
+    from papyrus_content.site_procedures import registration_plan
+
+    registry = json.loads(PROCEDURE_REGISTRY.read_text(encoding="utf-8"))
+    for procedure_key, relative_path in registry["procedures"].items():
+        plan = registration_plan(REPOSITORY_ROOT / relative_path, root=REPOSITORY_ROOT, procedure_key=procedure_key)
+        names = [path for path, _body in plan["skills"]]
+        assert ".claude/skills/release-catalog/SKILL.md" in names and ".claude/skills/release-catalog/release-catalog.json" in names, names
