@@ -32,3 +32,13 @@ Feature: A signal page shows the status, the evidence, the map and the ratings
     And the page does not contain "Nearby on the map"
     And the page contains "Appears in these stories"
     And the page contains "Cited as [2]"
+
+  Scenario: A link that leaves the site ends with the external-link icon
+    When I open the page "/open-weights/fixture-full-contract/"
+    Then the page contains "papyrus-external-icon"
+    And the page contains "papyrus-links.css"
+
+  Scenario: A story's cited sources end with the external-link icon
+    When I open the page "/stories/fixture-story-newest/"
+    Then the page contains "papyrus-external-icon"
+    And the page contains "Signals cited"

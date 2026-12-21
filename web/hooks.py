@@ -16,6 +16,10 @@ from html import escape, unescape
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
 
+from papyrus_content.markus_renderer.external_links import attach as attach_link_ending
+from papyrus_content.markus_renderer.external_links import ending as external_link_ending
+from papyrus_content.markus_renderer.external_links import leaves_site, own_hosts
+
 LOGGER = logging.getLogger("shipped.hooks")
 
 SCORING_PATH = Path(__file__).with_name("scoring.json")
@@ -398,6 +402,15 @@ def _timestamp_text(value):
     return _text(value)
 
 
+SITE_ORIGIN = "https://shipped.anth.us"
+OWN_HOSTS = own_hosts(SITE_ORIGIN)
+
+
+def _with_outside_icon(text_html, url):
+    """The text of a link followed by Papyrus's external-link icon when the address leaves the site (the standard every Papyrus site follows; these links do not open a new tab)."""
+    return attach_link_ending(text_html, external_link_ending(new_tab=False)) if leaves_site(url, OWN_HOSTS) else text_html
+
+
 def _topic_of(item):
     topics = _scoring().get("topics", {})
     return topics.get(item["tags"][0]) if item["tags"] else None
@@ -409,7 +422,7 @@ def _strip_links_html(item):
         domain = urlparse(item["source_url"]).netloc
         parts.append(
             f'<a class="source-link" href="{escape(item["source_url"], quote=True)}" rel="noopener">'
-            f'Source: {escape(domain)} &rarr;</a>'
+            f'{_with_outside_icon("Source: " + escape(domain), item["source_url"])}</a>'
         )
     if item["released_on"]:
         parts.append(f'<span class="released-on">Released {escape(_full_date_label(item["released_on"]))}</span>')
@@ -428,7 +441,7 @@ def _evidence_row_html(entry):
     shown = escape(parsed.netloc + parsed.path.rstrip("/"))
     return (
         f'<div class="evidence-row"><span class="evidence-type">{escape(entry["kind"])}</span>'
-        f'<div class="evidence-body"><a class="evidence-link" href="{url}" rel="nofollow noopener">{shown}</a></div>'
+        f'<div class="evidence-body"><a class="evidence-link" href="{url}" rel="nofollow noopener">{_with_outside_icon(shown, entry["url"])}</a></div>'
         f'<span class="{css_class}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"{extra} aria-hidden="true">{icon}</svg>{label}</span></div>'
     )
 
@@ -497,7 +510,7 @@ def _evidence_section_html(item):
         rows = (
             f'<div class="evidence-row"><span class="evidence-type">{SOURCE_EVIDENCE_KIND}</span>'
             f'<div class="evidence-body"><a class="evidence-link" href="{escape(item["source_url"], quote=True)}" rel="nofollow noopener">'
-            f'{escape(parsed.netloc + parsed.path.rstrip("/"))}</a></div>'
+            f'{_with_outside_icon(escape(parsed.netloc + parsed.path.rstrip("/")), item["source_url"])}</a></div>'
             f'<span class="check">{EVIDENCE_NOTE_FOR_SOURCE}</span></div>'
         )
     if not rows:
@@ -2303,7 +2316,7 @@ def _story_source_row_html(cite):
     title = escape(cite["title"])
     host = urlparse(cite["url"]).netloc if cite["url"] else ""
     if cite["url"]:
-        title = f'<a href="{escape(cite["url"], quote=True)}" rel="noopener">{title}</a>'
+        title = f'<a href="{escape(cite["url"], quote=True)}" rel="noopener">{_with_outside_icon(title, cite["url"])}</a>'
     meta = " &middot; ".join(part for part in (escape(host), escape(_full_date_label(cite["date"])) if cite["date"] else "") if part)
     meta_html = f'<span class="story-source-meta">{meta}</span>' if meta else ""
     return f'<li id="src-{cite["n"]}"><span class="story-cite">{cite["n"]}</span><span class="story-source-title">{title}</span>{meta_html}</li>'
