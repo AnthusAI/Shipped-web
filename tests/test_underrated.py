@@ -7,6 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import id_pages  # noqa: E402
+
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIRECTORY = REPOSITORY_ROOT / "web"
 UNDERRATED_CONTENT_DIRECTORY = REPOSITORY_ROOT / "tests" / "fixtures" / "underrated-content"
@@ -201,7 +204,7 @@ class UnderratedProjectionTest(unittest.TestCase):
         shutil.rmtree(cls.plain_directory, ignore_errors=True)
 
     def _page(self, relative_path, directory=None):
-        return ((directory or self.output_directory) / relative_path / "index.html").read_text(encoding="utf-8")
+        return id_pages.story_page_text(directory or self.output_directory, relative_path)
 
     def test_an_underrated_signal_page_carries_the_mark_and_the_labelled_figures(self):
         page = self._page("decisions/quiet-pair-one")

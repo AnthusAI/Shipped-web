@@ -1,13 +1,17 @@
 import json
 import re
+import sys
 from pathlib import Path
 
 from behave import given, then, when
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+import id_pages  # noqa: E402
+
 
 def _page_text(context, path):
     relative = path.strip("/")
-    target = context.output_directory / relative / "index.html" if relative else context.output_directory / "index.html"
+    target = id_pages.stored_page_directory(context.output_directory, relative) / "index.html" if relative else context.output_directory / "index.html"
     assert target.exists(), f"{path} was not projected"
     return target.read_text(encoding="utf-8")
 
@@ -111,3 +115,43 @@ def step_no_status_word(context, word):
 def site_story_types(context):
     assert context.projection_settings["storyTypes"]["types"] == ["release", "article", "post"], context.projection_settings.get("storyTypes")
 
+
+
+def _stored_id_directory(context, slug_address):
+    directory = id_pages.stored_page_directory(context.output_directory, slug_address)
+    assert re.fullmatch(r"[0-9a-f]{8}", directory.name), f"{slug_address} is not stored under an id: {directory}"
+    return directory
+
+
+@then("the site addresses Stories by id")
+def step_story_address_is_id(context):
+    assert context.projection_settings["urls"]["storyAddress"] == "id"
+
+
+@then('the page "{path}" is stored under its id')
+def step_page_stored_under_id(context, path):
+    context.current_directory = _stored_id_directory(context, path)
+    context.current_slug_address = path.strip("/")
+    assert (context.current_directory / "index.md").exists(), "the Markdown twin is stored beside the page"
+
+
+@then("that page's canonical link is the id address with the slug")
+def step_canonical_is_id_address(context):
+    base, slug = context.current_slug_address.split("/")
+    page = (context.current_directory / "index.html").read_text(encoding="utf-8")
+    expected = f"https://shipped.anth.us/{base}/{context.current_directory.name}/{slug}/"
+    assert f'<link rel="canonical" href="{expected}"' in page, expected
+
+
+@then('the sitemap lists the id address of "{path}"')
+def step_sitemap_lists_id_address(context, path):
+    directory = _stored_id_directory(context, path)
+    base, slug = path.strip("/").split("/")
+    sitemap = (context.output_directory / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"https://shipped.anth.us/{base}/{directory.name}/{slug}/" in sitemap
+
+
+@then('the sitemap does not list "{address}"')
+def step_sitemap_omits_address(context, address):
+    sitemap = (context.output_directory / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"<loc>{address}</loc>" not in sitemap
