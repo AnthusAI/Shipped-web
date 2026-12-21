@@ -149,7 +149,13 @@ def _page_path(output_directory, path):
 
 
 def _read_pages(output_directory):
-    return {_page_path(output_directory, path): path.read_text(encoding="utf-8") for path in output_directory.rglob("index.html")}
+    pages = {_page_path(output_directory, path): path.read_text(encoding="utf-8") for path in output_directory.rglob("index.html")}
+    by_slug_address = {}
+    for text in pages.values():
+        canonical = re.search(r'<link rel="canonical" href="https?://[^/]+/([^/]+)/[0-9a-f]{8}/([^/]+)/"', text)
+        if canonical:
+            by_slug_address[f"/{canonical.group(1)}/{canonical.group(2)}/"] = text
+    return {**by_slug_address, **pages}
 
 
 def unit_at_edge(node, edge):

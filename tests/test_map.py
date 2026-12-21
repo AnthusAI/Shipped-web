@@ -120,7 +120,7 @@ class MapPageWithModelsTest(unittest.TestCase):
 
     def test_every_tile_is_a_link_to_its_signal_page(self):
         for href in re.findall(r'<a class="map-tile [^"]*" href="([^"]*)"', self.table):
-            self.assertTrue((self.output_directory / href.strip("/") / "index.html").exists(), href)
+            self.assertTrue((self.output_directory / "/".join(href.strip("/").split("/")[:2]) / "index.html").exists(), href)
 
     def test_symbols_are_two_letters_and_unique(self):
         symbols = re.findall(r'<span class="map-tile-symbol">([^<]*)</span>', self.table)

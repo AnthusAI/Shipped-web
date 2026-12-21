@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import id_pages  # noqa: E402
 
 from papyrus_content.markus_renderer.external_links import without_tails  # noqa: E402
 from reader_privacy import identity_leaks, reader_ids_in, scan_files  # noqa: E402
@@ -64,7 +65,7 @@ class HooksProjectionTest(unittest.TestCase):
         shutil.rmtree(cls.output_directory, ignore_errors=True)
 
     def _page(self, relative_path):
-        return (self.output_directory / relative_path / "index.html").read_text(encoding="utf-8")
+        return id_pages.story_page_text(self.output_directory, relative_path)
 
     def test_item_page_has_stamp_and_evidence_check_words(self):
         page = self._page("open-weights/fixture-full-contract")

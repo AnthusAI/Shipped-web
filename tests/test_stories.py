@@ -6,6 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import id_pages  # noqa: E402
+
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIRECTORY = REPOSITORY_ROOT / "tests" / "fixtures" / "content"
 STATIC_DIRECTORY = REPOSITORY_ROOT / "web"
@@ -41,8 +44,7 @@ def _project(content_directory):
 
 
 def _page(output_directory, relative_path):
-    target = output_directory / relative_path / "index.html" if relative_path else output_directory / "index.html"
-    return target.read_text(encoding="utf-8")
+    return id_pages.story_page_text(output_directory, relative_path) if relative_path else (output_directory / "index.html").read_text(encoding="utf-8")
 
 
 def _all_text(output_directory):
@@ -75,7 +77,7 @@ class StoriesProjectionTest(unittest.TestCase):
 
     def test_approved_stories_have_pages_and_are_in_the_listing_and_the_feed(self):
         for slug in ("fixture-story-newest", "fixture-story-older"):
-            self.assertTrue((self.output_directory / "stories" / slug / "index.html").exists())
+            self.assertTrue((id_pages.stored_page_directory(self.output_directory, f"stories/{slug}") / "index.html").exists())
         listing = _page(self.output_directory, "stories")
         feed = (self.output_directory / "feed.xml").read_text(encoding="utf-8")
         for title in (NEWEST_TITLE, OLDER_TITLE):
