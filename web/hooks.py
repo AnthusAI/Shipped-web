@@ -2565,8 +2565,12 @@ FRONT_NEWSLETTER_DEK = "New arrivals in machine learning. One email on Fridays."
 FRONT_NEWSLETTER_FORM_ID = "front-page"
 
 
-def card(entry, page, tier=None):
+CARD_VARIANT_TIERS = {"lead": "lead", "large": "feature"}
+
+
+def card(entry, page, variant=None, index=0, count=None, tier=None):
     identity = page.settings.identity
+    tier = tier or CARD_VARIANT_TIERS.get(variant)
     html = page.components.card(entry, date_format=identity.date_format, locale=identity.date_locale, tier=tier)
     story_type = _story_type(entry.summary)
     if story_type is None:

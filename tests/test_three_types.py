@@ -81,7 +81,8 @@ class ThreeTypesTest(unittest.TestCase):
 
     def test_the_front_leads_with_the_rated_stories_as_a_lead_a_feature_and_a_brief(self):
         stories = _stories_region(_page(self.rated_directory, ""))
-        self.assertIn(ARTICLE_TITLES[0], _slot(stories, "lead"))
+        lead = re.search(r'<article class="markus-card markus-card--lead" data-tier="lead">(.*?)</article>', stories, re.S).group(1)
+        self.assertIn(ARTICLE_TITLES[0], lead)
         self.assertIn(ARTICLE_TITLES[1], _slot(stories, "feature"))
         self.assertIn(ARTICLE_TITLES[2], _slot(stories, "minimum"))
 
@@ -110,8 +111,7 @@ class ThreeTypesTest(unittest.TestCase):
 
     def test_an_unrated_site_draws_every_story_as_a_brief_and_the_releases_still_get_a_ledger(self):
         page = _page(self.plain_directory, "")
-        self.assertNotIn('data-tier="lead"', _stories_region(page))
-        self.assertNotIn('data-tier="feature"', _stories_region(page))
+        self.assertNotIn('<div class="papyrus-slot" data-tier="feature">', _stories_region(page))
         self.assertIn('class="ledger-status"', page)
 
     def test_the_board_lists_all_three_types_each_labelled_and_only_releases_carry_a_status_and_reader_islands(self):

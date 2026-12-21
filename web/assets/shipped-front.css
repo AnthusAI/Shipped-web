@@ -169,3 +169,9 @@ a.front-table-symbol:hover,a.front-table-symbol:focus-visible{background:var(--i
   .ledger-maker{grid-area:maker}
   .ledger-section{grid-area:section;justify-self:end}
 }
+
+@media (min-width:56rem){
+  .front-stories .papyrus-front-main>.papyrus-slot[data-tier="feature"]>.markus-card:not(:has(img.markus-card-image)){display:block}
+  .front-stories .papyrus-front-main>.papyrus-slot[data-tier="feature"]>.markus-card:not(:has(img.markus-card-image))>*{grid-column:auto}
+}
+.front-stories>.markus-card{margin-bottom:8px}

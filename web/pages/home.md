@@ -24,7 +24,9 @@
 <div class="front-section-heading"><span class="cintillo">Articles and posts</span><h1 id="front-stories-h">From the editors</h1><a class="front-link front-link-end" href="/stories/">All articles</a><a class="front-link" href="/posts/">All posts</a></div>
 ::endraw
 
-::include{kind="listing" types="article" sections="6" per="12" prominence="group" heading="true" more="More in {section}" class="front-group" unique="true"}
+::include{kind="listing" type="article" fallback="post" count="1" card="lead" layout="bare" unique="true"}
+
+::include{kind="listing" type="article" sections="10" per="17" prominence="group" streamRows="4" card="large" heading="true" class="front-group" unique="true"}
 
 ::include{kind="listing" types="post" count="6" prominence="listing" unique="true"}
 
