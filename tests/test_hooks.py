@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from papyrus_content.markus_renderer.external_links import without_tails  # noqa: E402
 from reader_privacy import identity_leaks, reader_ids_in, scan_files  # noqa: E402
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +80,8 @@ class HooksProjectionTest(unittest.TestCase):
     def test_item_page_renders_source_release_date_score_notes_and_topic_link(self):
         page = self._page("decisions/fixture-guard-one")
         self.assertIn('class="source-link" href="https://source.fixture.example/guard-one" rel="noopener"', page)
-        self.assertIn("Source: source.fixture.example", page)
+        self.assertIn("Source: source.fixture.example", without_tails(page))
+        self.assertIn("papyrus-external-icon", page)
         self.assertIn("Released 18 Oct 2026", page)
         self.assertIn('<span class="score-note">Fixture note on advances.</span>', page)
         self.assertIn('href="/topics/decision-models/">Beat: Decision models', page)
