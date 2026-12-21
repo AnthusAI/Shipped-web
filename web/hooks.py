@@ -901,6 +901,44 @@ def _desk_board(page, attributes):
     )
 
 
+LEDGER_ROW_LIMIT = 40
+LEDGER_COLUMN_LABELS = ("Date", "Status", "Release", "Maker", "Section")
+
+
+def _ledger_row_html(summary, entry, section_label):
+    item = _read_item(summary)
+    maker_html = _maker_html(item)
+    return (
+        '<li class="board-row">'
+        f'<span class="ledger-date">{escape(_sort_date(summary)[:10])}</span>'
+        f'<span class="ledger-status">{_stamp_html(item["verdict"])}</span>'
+        f'<div class="board-main"><a class="board-title" href="{escape(entry.url, quote=True)}">{escape(entry.title)}</a>'
+        f'{_board_reader_html(summary)}</div>'
+        f'<span class="ledger-maker">{maker_html}</span>'
+        f'<span class="ledger-section">{escape(section_label)}</span>'
+        "</li>"
+    )
+
+
+def _release_ledger(page, attributes):
+    pairs = _board_pairs(page, lambda summary: True)
+    if not pairs:
+        return ""
+    limit = int(attributes.get("limit", LEDGER_ROW_LIMIT))
+    heading = attributes.get("heading", "Release ledger")
+    head_html = "".join(f"<span>{escape(label)}</span>" for label in LEDGER_COLUMN_LABELS)
+    rows = "".join(_ledger_row_html(summary, entry, label) for summary, entry, label in pairs[:limit])
+    more_html = _more_links_html(page) if attributes.get("more") == "true" else ""
+    return (
+        '<section class="ledger" aria-labelledby="ledger-h">'
+        f'<div class="front-section-heading"><span class="cintillo">Releases</span><h2 id="ledger-h">{escape(heading)}</h2>'
+        '<a class="front-link front-link-end" href="/new/">Every release</a></div>'
+        f"{_board_note_html()}"
+        f'<div class="ledger-head" aria-hidden="true">{head_html}</div>'
+        f'<ol class="board-list ledger-list">{rows}</ol>{more_html}</section>'
+    )
+
+
 def _mean(values):
     return sum(values) / len(values) if values else None
 
@@ -2481,6 +2519,8 @@ def block(name, attributes, page):
         return _map_block(name, attributes, page)
     if name == "desk-board":
         return _desk_board(page, attributes)
+    if name == "release-ledger":
+        return _release_ledger(page, attributes)
     if name == "front":
         return _front_block(page, attributes)
     if name == "topic-board":
@@ -2525,8 +2565,12 @@ FRONT_NEWSLETTER_DEK = "New arrivals in machine learning. One email on Fridays."
 FRONT_NEWSLETTER_FORM_ID = "front-page"
 
 
-def card(entry, page, tier=None):
+CARD_VARIANT_TIERS = {"lead": "lead", "large": "feature"}
+
+
+def card(entry, page, variant=None, index=0, count=None, tier=None):
     identity = page.settings.identity
+    tier = tier or CARD_VARIANT_TIERS.get(variant)
     html = page.components.card(entry, date_format=identity.date_format, locale=identity.date_locale, tier=tier)
     story_type = _story_type(entry.summary)
     if story_type is None:
@@ -3128,8 +3172,8 @@ def _sponsorship_front_units(html, page, page_type):
         html, r'<section class="rail front-rising"', "front-rising-rail",
         _sponsorship_unit(_sponsorship_card_html, candidates, taken, page_type, "rail-last"),
     )
-    latest = html.find('<div class="front-latest">')
-    return _sponsorship_rows(html, page, page_type, taken, r'<ol class="board-list">', max(latest, 0))
+    ledger = html.find('<section class="ledger"')
+    return _sponsorship_rows(html, page, page_type, taken, r'<ol class="board-list ledger-list">', max(ledger, 0))
 
 
 def _sponsorship_map_units(html, page, page_type):

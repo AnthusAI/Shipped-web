@@ -565,7 +565,7 @@ class SponsorshipSwitchedOnTest(unittest.TestCase):
                 self.assertIn("sp-rail", card.parent.classes)
                 self.assertIs(card.parent.children[-1], card)
 
-    def test_the_front_page_puts_its_card_last_in_the_rising_rail_and_at_most_two_rows_in_the_latest_list(self):
+    def test_the_front_page_puts_its_card_last_in_the_rising_rail_and_at_most_two_rows_in_the_release_ledger(self):
         name = "/"
         card = self._units(name, "card")[0]
         self.assertIn("front-rising-rail", card.parent.classes)
@@ -573,7 +573,9 @@ class SponsorshipSwitchedOnTest(unittest.TestCase):
         self.assertIn("front-rising", card.parent.children[0].classes)
         self.assertLessEqual(len(self._units(name, "row")), 2)
         row_slots = [unit.attributes["data-sponsor-slot"] for unit in self._units(name, "row")]
-        self.assertEqual(row_slots, ["after-signal-10", "after-signal-20"])
+        self.assertEqual(row_slots[0], "after-signal-10")
+        ledger = self.trees[name].find(css_class="ledger-list")[0]
+        self.assertEqual(len([child for child in ledger.children if "sp-item" in child.classes]), len(row_slots))
 
     def test_the_new_page_gets_rows_after_every_tenth_signal_capped_at_three_never_in_the_first_three_and_never_two_in_a_row(self):
         name = "/new/"

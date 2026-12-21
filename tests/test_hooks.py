@@ -94,10 +94,10 @@ class HooksProjectionTest(unittest.TestCase):
     def test_home_page_has_one_real_board_with_a_row_for_every_release_article_and_post(self):
         page = self._page(".")
         self.assertNotIn("Shipped this week", page)
-        self.assertEqual(len(re.findall(r'<li class="board-row">', page.split('class="board desk-board"')[1].split("</ol>")[0])), 9)
+        self.assertEqual(len(re.findall(r'<li class="board-row">', page.split('class="ledger"')[1].split("</ol>")[0])), 4)
         self.assertNotIn("Ratings open with reader sign-in", page)
         self.assertNotIn("Sample", page)
-        self.assertIn(">Latest<", page)
+        self.assertIn(">Release ledger<", page)
 
     def test_new_page_has_only_the_real_board_newest_first(self):
         page = self._page("new")
@@ -169,8 +169,12 @@ class HooksProjectionTest(unittest.TestCase):
             rows = re.findall(r'<li class="board-row">.*?</li>', page, flags=re.S)
             self.assertGreater(len(rows), 0, relative_path)
             for row in rows:
-                reader_parts = ('data-island="Vote"', 'data-island="UsedIt"') if "type-label-release" in row else ()
-                for part in ("board-status", "board-title", "board-section", "board-date", *reader_parts):
+                if relative_path == ".":
+                    required = ("ledger-date", "ledger-status", "status-stamp", "board-title", "ledger-maker", "ledger-section", 'data-island="Vote"', 'data-island="UsedIt"')
+                else:
+                    reader_parts = ('data-island="Vote"', 'data-island="UsedIt"') if "type-label-release" in row else ()
+                    required = ("board-status", "board-title", "board-section", "board-date", *reader_parts)
+                for part in required:
                     self.assertIn(part, row, relative_path)
                 for gone in ("board-dimensions", "score-dimension", "board-rank", "ai-first-pass-tag"):
                     self.assertNotIn(gone, row, relative_path)
@@ -265,13 +269,16 @@ class HooksProjectionTest(unittest.TestCase):
             self.assertEqual(header.count(">Sign in</a>"), 1, relative_path)
 
     def test_board_rows_carry_vote_and_used_it_for_the_lineage_subject_and_one_freshness_per_board(self):
-        for relative_path in (".", "new"):
+        for relative_path, row_pattern in (
+            (".", r'<li class="board-row"><span class="ledger-date">'),
+            ("new", r'<li class="board-row"><div class="board-status"><span class="type-label type-label-release">'),
+        ):
             page = self._page(relative_path)
-            rows = len(re.findall(r'<li class="board-row"><div class="board-status"><span class="type-label type-label-release">', page))
+            rows = len(re.findall(row_pattern, page))
             self.assertGreater(rows, 0, relative_path)
             self.assertEqual(len(self._island_props(page, "Vote")), rows, relative_path)
             self.assertEqual(len(self._island_props(page, "UsedIt")), rows, relative_path)
-            board = "board" + page.split('class="board', 1)[1].split("</section>")[0]
+            board = "board" + page.split('class="board', 1)[1].split("</section>")[0] if relative_path == "new" else page.split('class="ledger"', 1)[1].split("</section>")[0]
             self.assertEqual(board.count('data-island="Freshness"'), 1, relative_path)
             self.assertNotIn("Ratings open with reader sign-in", page, relative_path)
         self.assertIn({"subject": FIXTURE_SUBJECT}, self._island_props(self._page("new"), "Vote"))
@@ -406,8 +413,8 @@ class HooksProjectionTest(unittest.TestCase):
 
     def test_front_page_follows_the_design_in_order_with_real_and_placeholder_parts(self):
         page = self._page(".")
-        order = ["front-stats", "front-invite", "front-releases-h", "front-stories-h", "front-map-h", "front-table-h",
-                 "front-rising-h", "front-proposals-h", "desk-board-h", "front-weekly-heading"]
+        order = ["front-stats", "front-invite", "front-stories-h", "ledger-h", "front-map-h", "front-rising-h", "front-table-h",
+                 "front-proposals-h", "front-weekly-heading"]
         positions = [page.index(f'id="{name}"') if f'id="{name}"' in page else page.index(name) for name in order]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("<b>4</b> releases", page)

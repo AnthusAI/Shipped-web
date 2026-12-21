@@ -140,7 +140,7 @@ class StoriesProjectionTest(unittest.TestCase):
 
     def test_the_home_lists_approved_articles_with_the_posts_and_never_the_pending_one(self):
         home = _page(self.output_directory, "")
-        strip = re.search(r'<section class="front-stories".*?</section>', home, re.S).group(0)
+        strip = home.split('id="front-stories-h"')[1].split('id="ledger-h"')[0]
         for title in (NEWEST_TITLE, OLDER_TITLE):
             self.assertIn(title, strip)
         self.assertIn("Article</span>", strip)
@@ -183,7 +183,7 @@ class StoriesFallbackTest(unittest.TestCase):
 
     def test_with_only_a_pending_story_the_home_strip_lists_posts_and_no_article(self):
         home = _page(self.output_directory, "")
-        strip = re.search(r'<section class="front-stories".*?</section>', home, re.S).group(0)
+        strip = home.split('id="front-stories-h"')[1].split('id="ledger-h"')[0]
         self.assertNotIn("Article</span>", strip)
         self.assertIn("Post</span>", strip)
 
