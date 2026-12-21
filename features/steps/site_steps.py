@@ -155,3 +155,23 @@ def step_sitemap_lists_id_address(context, path):
 def step_sitemap_omits_address(context, address):
     sitemap = (context.output_directory / "sitemap.xml").read_text(encoding="utf-8")
     assert f"<loc>{address}</loc>" not in sitemap
+
+
+@then('the page shows "{first}" before "{second}"')
+def step_page_order(context, first, second):
+    page = context.current_page
+    assert first in page and second in page, f"{context.current_path} lacks {first!r} or {second!r}"
+    assert page.index(first) < page.index(second), f"{first!r} does not come before {second!r} on {context.current_path}"
+
+
+@then('the page contains {count:d} release ledger rows')
+def step_ledger_rows(context, count):
+    ledger = context.current_page.split('class="ledger"')[1].split("</ol>")[0]
+    found = ledger.count('<li class="board-row">')
+    assert found == count, f"the ledger has {found} rows, not {count}"
+
+
+@then('the release ledger holds no story cards')
+def step_ledger_without_stories(context):
+    ledger = context.current_page.split('class="ledger"')[1].split("</section>")[0]
+    assert "markus-card" not in ledger and "type-label-article" not in ledger and "type-label-post" not in ledger

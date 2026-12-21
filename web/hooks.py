@@ -3168,8 +3168,8 @@ def _sponsorship_front_units(html, page, page_type):
         html, r'<section class="rail front-rising"', "front-rising-rail",
         _sponsorship_unit(_sponsorship_card_html, candidates, taken, page_type, "rail-last"),
     )
-    latest = html.find('<div class="front-latest">')
-    return _sponsorship_rows(html, page, page_type, taken, r'<ol class="board-list">', max(latest, 0))
+    ledger = html.find('<section class="ledger"')
+    return _sponsorship_rows(html, page, page_type, taken, r'<ol class="board-list ledger-list">', max(ledger, 0))
 
 
 def _sponsorship_map_units(html, page, page_type):

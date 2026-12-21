@@ -52,6 +52,10 @@ def _project(rated):
     return output_directory
 
 
+def _stories_region(page):
+    return page.split('id="front-stories-h"')[1].split('id="ledger-h"')[0]
+
+
 def _page(output_directory, relative_path):
     return id_pages.story_page_text(output_directory, relative_path) if relative_path else (output_directory / "index.html").read_text(encoding="utf-8")
 
@@ -75,30 +79,40 @@ class ThreeTypesTest(unittest.TestCase):
         shutil.rmtree(cls.plain_directory, ignore_errors=True)
         shutil.rmtree(cls.rated_directory, ignore_errors=True)
 
-    def test_the_front_shows_the_rated_releases_as_a_lead_a_feature_and_a_brief(self):
-        front = _page(self.rated_directory, "").split('id="front-releases-h"')[1].split("</section>")[0]
-        self.assertIn(RELEASE_TITLES["lead"], _slot(front, "lead"))
-        self.assertIn(RELEASE_TITLES["feature"], _slot(front, "feature"))
-        self.assertIn(RELEASE_TITLES["brief"], _slot(front, "minimum"))
+    def test_the_front_leads_with_the_rated_stories_as_a_lead_a_feature_and_a_brief(self):
+        stories = _stories_region(_page(self.rated_directory, ""))
+        self.assertIn(ARTICLE_TITLES[0], _slot(stories, "lead"))
+        self.assertIn(ARTICLE_TITLES[1], _slot(stories, "feature"))
+        self.assertIn(ARTICLE_TITLES[2], _slot(stories, "minimum"))
 
-    def test_only_releases_are_in_the_release_front_and_every_card_names_its_type(self):
-        front = _page(self.rated_directory, "").split('id="front-releases-h"')[1].split("</section>")[0]
+    def test_stories_come_before_the_release_ledger_and_the_ledger_holds_only_releases(self):
+        page = _page(self.rated_directory, "")
+        self.assertLess(page.index('id="front-stories-h"'), page.index('id="ledger-h"'))
+        ledger = page.split('id="ledger-h"')[1].split("</section>")[0]
         for title in (*POST_TITLES, *ARTICLE_TITLES):
-            self.assertNotIn(title, front)
-        self.assertEqual(front.count('<p class="type-line">'), front.count('<article class="markus-card'))
-        self.assertNotIn("type-label-article", front)
-        self.assertNotIn("type-label-post", front)
+            self.assertNotIn(title, ledger)
+        for title in RELEASE_TITLES.values():
+            self.assertIn(title, ledger)
+        self.assertNotIn("markus-card", ledger)
+        self.assertEqual(ledger.count('<span class="status-stamp '), ledger.count('<li class="board-row">'))
 
-    def test_the_articles_and_posts_strip_labels_each_card_by_type(self):
-        strip = re.search(r'<section class="front-stories".*?</section>', _page(self.plain_directory, ""), re.S).group(0)
-        self.assertIn('type-label-post">Post</span>', strip)
-        self.assertIn('type-label-article">Article</span>', strip)
-        self.assertNotIn("type-label-release", strip)
+    def test_the_stories_are_never_set_in_the_release_ledger_and_the_releases_never_in_the_stories(self):
+        stories = _stories_region(_page(self.rated_directory, ""))
+        for title in RELEASE_TITLES.values():
+            self.assertNotIn(title, stories)
+        self.assertNotIn("type-label-release", stories)
 
-    def test_an_unrated_site_draws_every_release_as_a_brief_and_still_labels_it(self):
-        front = _page(self.plain_directory, "").split('id="front-releases-h"')[1].split("</section>")[0]
-        self.assertNotIn('data-tier="lead"', front)
-        self.assertIn('type-label-release">Release</span>', front)
+    def test_the_articles_and_posts_labels_each_card_by_type(self):
+        stories = _stories_region(_page(self.plain_directory, ""))
+        self.assertIn('type-label-post">Post</span>', stories)
+        self.assertIn('type-label-article">Article</span>', stories)
+        self.assertNotIn("type-label-release", stories)
+
+    def test_an_unrated_site_draws_every_story_as_a_brief_and_the_releases_still_get_a_ledger(self):
+        page = _page(self.plain_directory, "")
+        self.assertNotIn('data-tier="lead"', _stories_region(page))
+        self.assertNotIn('data-tier="feature"', _stories_region(page))
+        self.assertIn('class="ledger-status"', page)
 
     def test_the_board_lists_all_three_types_each_labelled_and_only_releases_carry_a_status_and_reader_islands(self):
         board = _page(self.plain_directory, "new").split('class="board desk-board"')[1].split("</ol>")[0]

@@ -24,7 +24,9 @@
 <div class="front-section-heading"><span class="cintillo">Articles and posts</span><h1 id="front-stories-h">From the editors</h1><a class="front-link front-link-end" href="/stories/">All articles</a><a class="front-link" href="/posts/">All posts</a></div>
 ::endraw
 
-::include{kind="listing" types="article,post" sections="6" per="12" prominence="group" heading="true" more="More in {section}" class="front-group" unique="true"}
+::include{kind="listing" types="article" sections="6" per="12" prominence="group" heading="true" more="More in {section}" class="front-group" unique="true"}
+
+::include{kind="listing" types="post" count="6" prominence="listing" unique="true"}
 
 ::raw
 </section>
@@ -91,6 +93,7 @@
 
 ::raw
 </div>
+::endraw
 
 ::include{kind="block" name="front" part="newsletter"}
 
