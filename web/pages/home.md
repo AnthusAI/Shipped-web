@@ -2,37 +2,16 @@
 
 ::raw
 <div class="shipped-page front">
-<div class="front-bar">
-<p class="front-stats">
-::endraw
-
-::include{kind="block" name="front" part="signals"}
-
-::include{kind="block" name="knowledge-topic-count" count=entities label="{n} entities on the map"}
-
-::raw
-</p>
-<div class="front-invite">
-<span class="front-invite-out">Readers vote on what goes on this map. Sign in to vote, rate and say what you've used.</span>
-<span class="front-invite-in">You are signed in. Vote, rate and say what you've used on any signal.</span>
-<div class="front-invite-action" data-island="ReaderSignIn" data-props="{}"><a class="front-quiet-button" href="/sign-in/">Sign in</a></div>
-</div>
-</div>
-
-<div class="front-row front-row-lead">
 <section class="front-stories" aria-labelledby="front-stories-h">
 <div class="front-section-heading"><span class="cintillo">Articles and posts</span><h1 id="front-stories-h">From the editors</h1><a class="front-link front-link-end" href="/stories/">All articles</a><a class="front-link" href="/posts/">All posts</a></div>
 ::endraw
 
-::include{kind="listing" type="article" fallback="post" count="1" card="lead" layout="bare" unique="true"}
+::include{kind="top" type="article" fallback="post" side="front-label" posts="post" postsMore="/posts/" depends="*"}
 
-::include{kind="listing" type="article" sections="10" per="17" prominence="group" streamRows="4" card="large" heading="true" class="front-group" unique="true"}
-
-::include{kind="listing" types="post" count="6" prominence="listing" unique="true"}
+::include{kind="listing" type="article" sections="10" by="field:section" per="17" prominence="group" briefs="15" card="large" layout="front" heading="true" more="More {section}" unique="true"}
 
 ::raw
 </section>
-</div>
 
 <div class="front-row front-row-wide front-row-ledger">
 ::endraw

@@ -1,16 +1,17 @@
 Feature: The front and index pages show Releases, Articles and Posts together
-  Stories lead the front and the Releases follow in a ledger (see home-stories-first.feature). Every Story card says which type it is, in plain words.
+  Stories lead the front and the Releases follow in a ledger (see home-stories-first.feature). The lead says which type it is, in plain words; the sections under it hold
+  Articles and a panel of its own holds the Posts.
   No public page prints a star rating.
 
   Background:
     Given the Shipped site is built from the fixture content
 
-  Scenario: The front lists Releases, Articles and Posts, each labelled by type
+  Scenario: The front lists Releases, Articles and Posts, each in its own place
     When I open the page "/"
     Then the page contains "Release ledger"
     And the page contains "ledger-status"
-    And the page contains "type-label-article"
-    And the page contains "type-label-post"
+    And the page shows "Article / Decisions in the wild" before "Latest posts"
+    And the page shows "Latest posts" before "Release ledger"
 
   Scenario: The front keeps the knowledge-base components
     When I open the page "/"

@@ -55,6 +55,12 @@ def _all_text(output_directory):
     }
 
 
+
+def _top_lead(page):
+    """The lead card of Papyrus's front layout."""
+    return re.search(r'<div class="papyrus-top-lead">(<article.*?</article>)</div>', page, re.S).group(1)
+
+
 @unittest.skipUnless(
     (Path(sys.executable).parent / "papyrus").exists() or shutil.which("papyrus"),
     "the papyrus command from papyrus-newsroom is not installed",
@@ -143,15 +149,18 @@ class StoriesProjectionTest(unittest.TestCase):
         strip = home.split('id="front-stories-h"')[1].split('id="ledger-h"')[0]
         for title in (NEWEST_TITLE, OLDER_TITLE):
             self.assertIn(title, strip)
-        self.assertIn("Article</span>", strip)
-        self.assertIn("Post</span>", strip)
+        self.assertIn('<p class="papyrus-card-kicker">Article / ', strip)
+        self.assertIn("Latest posts</h2>", strip)
         self.assertNotIn("is-placeholder", strip)
 
     def test_each_section_landing_leads_with_its_newest_approved_story_or_the_placeholder(self):
         decisions = _page(self.output_directory, "decisions")
-        self.assertIn(NEWEST_TITLE, re.search(r'<article class="landing-lead".*?</article>', decisions, re.S).group(0))
+        self.assertIn(NEWEST_TITLE, _top_lead(decisions))
         open_weights = _page(self.output_directory, "open-weights")
-        self.assertIn(OLDER_TITLE, re.search(r'<article class="landing-lead".*?</article>', open_weights, re.S).group(0))
+        self.assertIn(OLDER_TITLE, _top_lead(open_weights))
+        for page in (decisions, open_weights):
+            self.assertIn('<div class="papyrus-top-side"><div class="landing-rails">', page)
+            self.assertNotIn("is-placeholder", page)
         shipped = _page(self.output_directory, "shipped")
         self.assertIn(SECTION_LEAD_PLACEHOLDER, shipped)
         self.assertIn("landing-lead is-placeholder", shipped)
@@ -184,8 +193,8 @@ class StoriesFallbackTest(unittest.TestCase):
     def test_with_only_a_pending_story_the_home_strip_lists_posts_and_no_article(self):
         home = _page(self.output_directory, "")
         strip = home.split('id="front-stories-h"')[1].split('id="ledger-h"')[0]
-        self.assertNotIn("Article</span>", strip)
-        self.assertIn("Post</span>", strip)
+        self.assertIn('<p class="papyrus-card-kicker">Post</p>', strip)
+        self.assertNotIn(">Article", strip)
 
     def test_with_only_a_pending_story_every_section_landing_keeps_its_placeholder(self):
         for section in ("shipped", "open-weights", "decisions"):

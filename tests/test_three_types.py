@@ -103,10 +103,15 @@ class ThreeTypesTest(unittest.TestCase):
             self.assertNotIn(title, stories)
         self.assertNotIn("type-label-release", stories)
 
-    def test_the_articles_and_posts_labels_each_card_by_type(self):
+    def test_the_front_names_the_leads_type_and_lists_the_posts_in_a_panel_of_their_own(self):
         stories = _stories_region(_page(self.plain_directory, ""))
-        self.assertIn('type-label-post">Post</span>', stories)
-        self.assertIn('type-label-article">Article</span>', stories)
+        self.assertRegex(stories, r'<p class="papyrus-card-kicker">Article / [^<]+</p>')
+        panel = stories.split('<section class="papyrus-top-posts"')[1].split("</section>")[0]
+        self.assertIn("Latest posts</h2>", panel)
+        for title in POST_TITLES:
+            self.assertIn(title, panel)
+        for title in ARTICLE_TITLES:
+            self.assertNotIn(title, panel)
         self.assertNotIn("type-label-release", stories)
 
     def test_an_unrated_site_draws_every_story_as_a_brief_and_the_releases_still_get_a_ledger(self):
@@ -126,11 +131,25 @@ class ThreeTypesTest(unittest.TestCase):
             self.assertNotIn("status-stamp", row)
             self.assertNotIn('data-island="Vote"', row)
 
-    def test_the_posts_index_lists_both_posts_with_their_type(self):
+    def test_every_story_card_has_a_picture_and_the_ledger_has_none(self):
+        page = _page(self.rated_directory, "")
+        cards = re.findall(r'<article class="markus-card.*?</article>', _stories_region(page), re.S)
+        self.assertGreater(len(cards), 3)
+        for card in cards:
+            self.assertIn('<svg class="parcel ', card)
+        self.assertNotIn("parcel", page.split('id="ledger-h"')[1].split("</section>")[0])
+
+    def test_the_front_groups_articles_by_the_beat_in_their_front_matter_and_links_each_to_its_page(self):
+        stories = _stories_region(_page(self.rated_directory, ""))
+        self.assertNotIn('data-section="stories"', stories)
+        self.assertIn('<h2 class="papyrus-group-title"><a href="/decisions/">Decisions in the wild</a></h2>', stories)
+
+    def test_the_posts_index_lists_both_posts_under_the_posts_heading(self):
         page = _page(self.plain_directory, "posts")
         for title in POST_TITLES:
             self.assertTrue(title in page, title)
-        self.assertEqual(page.count('type-label-post">Post</span>'), 2)
+        self.assertIn("<h1>Posts</h1>", page)
+        self.assertEqual(page.count('<article class="markus-card'), 2)
 
     def test_a_post_page_is_a_plain_story_page_not_a_signal_page(self):
         page = _page(self.plain_directory, "posts/fixture-post-watching")
