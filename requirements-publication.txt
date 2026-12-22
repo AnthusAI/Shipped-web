@@ -1,1 +1,1 @@
-papyrus-newsroom[markus]==6.39.0
+papyrus-newsroom[markus]==6.40.0
