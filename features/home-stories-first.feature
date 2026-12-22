@@ -14,6 +14,10 @@ Feature: The home page features Stories first and lists Releases as a ledger
     And the page shows "Latest posts" before "More Open weights"
     And the page contains "parcel-ground"
 
+  Scenario: The home page links to the Posts page only from the Latest posts panel
+    Then the page does not contain "type:post"
+    And the page contains "All posts"
+
   Scenario: The other index pages have the same layout
     When I open the page "/stories/"
     Then the page contains "papyrus-top-lead"
