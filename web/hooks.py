@@ -10,6 +10,7 @@ import json
 import logging
 import math
 import re
+import zlib
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from html import escape, unescape
@@ -1238,33 +1239,54 @@ def _landing_lead_html(label):
     )
 
 
-def main(page):
+def _landing_section(page):
+    """The section whose landing page this is, or None on any other page."""
     listing = page.listing
     if page.kind != "listing" or listing is None or not listing.section or listing.page != 1 or listing.section in LANDING_EXCLUDED_SECTIONS:
         return None
-    section = next((candidate for candidate in page.settings.sections if candidate.name == listing.section), None)
-    if section is None:
-        return None
-    pairs = _board_pairs(page, lambda summary: summary.section == listing.section)
-    shown = pairs[: max(len(listing.featured) + len(listing.entries), 1)]
-    items = [_read_item(summary) for summary, _entry, _label in pairs]
-    intro = f'<div class="landing-intro">{page.fragment}</div>' if page.fragment else f'<p class="landing-description">{escape(section.description)}</p>'
+    return next((candidate for candidate in page.settings.sections if candidate.name == listing.section), None)
+
+
+def _landing_pairs(page):
+    return _board_pairs(page, lambda summary: summary.section == page.listing.section)
+
+
+def _landing_head_html(page):
+    section = _landing_section(page)
+    return (
+        f'{_landing_tabs_html(page, section.name)}<header class="landing-head"><span class="cintillo">Section</span><h1>{escape(section.label)}</h1>'
+        f'<p class="landing-description">{escape(section.description)}</p></header>'
+    )
+
+
+def _landing_rails_html(page):
+    items = [_read_item(summary) for summary, _entry, _label in _landing_pairs(page)]
+    return f'<div class="landing-rails">{_landing_clusters_html(page)}{_landing_concepts_html(items, page.site)}</div>'
+
+
+def _landing_signals_html(page):
+    listing = page.listing
+    shown = _landing_pairs(page)[: max(len(listing.featured) + len(listing.entries), 1)]
+    if not shown:
+        return ""
     older_html = (
         f'<p class="landing-older"><a href="{escape(listing.url_for_page(2), quote=True)}">Older signals</a></p>' if listing.pages > 1 else ""
     )
-    signals_html = (
-        '<section class="landing-signals" aria-labelledby="landing-signals-h"><div class="section-heading"><span class="cintillo">New</span>'
-        f'<h2 id="landing-signals-h">Latest signals in {escape(section.label)}</h2><span class="section-heading-note">NEWEST FIRST</span></div>'
-        f'{_signal_list_html(shown, show_beat=True)}{older_html}</section>'
-        if shown else ""
-    )
     return (
-        '<div class="shipped-page section-landing">'
-        f'{_landing_tabs_html(page, listing.section)}'
-        f'<header class="landing-head"><span class="cintillo">Section</span><h1>{escape(section.label)}</h1>{intro}</header>'
-        f'<div class="landing-layout">{_landing_lead_for_section(page, listing.section, section.label)}'
-        f'<aside class="landing-rails">{_landing_clusters_html(page)}{_landing_concepts_html(items, page.site)}</aside></div>'
-        f'{signals_html}</div>'
+        '<section class="landing-signals" aria-labelledby="landing-signals-h"><div class="section-heading"><span class="cintillo">New</span>'
+        f'<h2 id="landing-signals-h">Latest signals in {escape(_landing_section(page).label)}</h2><span class="section-heading-note">NEWEST FIRST</span></div>'
+        f'{_signal_list_html(shown, show_beat=True)}{older_html}</section>'
+    )
+
+
+def main(page):
+    """A section with no Story to lead it says so in its lead's place; a section with one is drawn from its page file (web/pages/sections/) in Papyrus's front layout."""
+    section = _landing_section(page)
+    if section is None or any(_beat(entry) == section.name for entry in page.entries if entry.type in COMMENTARY_STORY_TYPES and entry.url):
+        return None
+    return (
+        f'<div class="shipped-page section-landing">{_landing_head_html(page)}'
+        f'<div class="landing-layout">{_landing_lead_html(section.label)}{_landing_rails_html(page)}</div>{_landing_signals_html(page)}</div>'
     )
 
 
@@ -2256,17 +2278,6 @@ def _story_section_label(story):
     return _story_section_labels().get(story["section"], story["section"] or "")
 
 
-def _approved_stories(page):
-    entries_by_id = {entry.item_id: entry for entry in page.entries if entry.url}
-    stories = [
-        (summary, _read_story(summary, entries_by_id[summary.item_id]))
-        for summary in page.summaries
-        if _is_story(summary) and _story_is_approved(summary) and summary.item_id in entries_by_id
-    ]
-    stories.sort(key=lambda pair: (pair[1]["approved_at"] or "", pair[0].slug), reverse=True)
-    return [story for _summary, story in stories]
-
-
 def _story_provenance_html(story, css_prefix):
     separator = '<span aria-hidden="true">&middot;</span>'
     parts = ["Drafted by AI"] if story["drafted_by_ai"] else []
@@ -2402,21 +2413,6 @@ def _story_page_html(html, summary, site):
     )
 
 
-def _landing_lead_story_html(story):
-    standfirst = f'<p>{escape(story["standfirst"])}</p>' if story["standfirst"] else ""
-    return (
-        '<article class="landing-lead" aria-labelledby="landing-lead-h">'
-        f'<div class="landing-lead-kicker"><span class="cintillo">Lead story</span><span class="kicker">&sect; {escape(_story_section_label(story))}</span></div>'
-        f'<h2 id="landing-lead-h"><a href="{escape(story["url"], quote=True)}">{escape(story["title"])}</a></h2>'
-        f'{standfirst}<p class="concept-note">{_story_provenance_html(story, "front")}</p></article>'
-    )
-
-
-def _landing_lead_for_section(page, section_name, label):
-    story = next((candidate for candidate in _approved_stories(page) if candidate["section"] == section_name), None)
-    return _landing_lead_story_html(story) if story else _landing_lead_html(label)
-
-
 def _citation_page_path(url):
     if not url:
         return None
@@ -2527,6 +2523,14 @@ def block(name, attributes, page):
         return _topic_board(page, attributes)
     if name == "concept-stories":
         return _concept_stories(page, attributes)
+    if name == "front-label":
+        return _front_label_html(page)
+    if name == "landing-head":
+        return _landing_head_html(page)
+    if name == "landing-rails":
+        return _landing_rails_html(page)
+    if name == "landing-signals":
+        return _landing_signals_html(page)
     if name == "map-week":
         return _knowledge_week_html(page, attributes)
     if name == "beats-nav":
@@ -2565,19 +2569,99 @@ FRONT_NEWSLETTER_DEK = "New arrivals in machine learning. One email on Fridays."
 FRONT_NEWSLETTER_FORM_ID = "front-page"
 
 
-CARD_VARIANT_TIERS = {"lead": "lead", "large": "feature"}
-
-
 def card(entry, page, variant=None, index=0, count=None, tier=None):
-    identity = page.settings.identity
-    tier = tier or CARD_VARIANT_TIERS.get(variant)
-    html = page.components.card(entry, date_format=identity.date_format, locale=identity.date_locale, tier=tier)
+    """A Release, an issue of The Weekly or a wiki page: the standard card with the entry's type and status over the headline. An Article or a Post keeps
+    Papyrus's own card (None), with the picture and the label below."""
     story_type = _story_type(entry.summary)
+    if story_type in COMMENTARY_STORY_TYPES:
+        return None
+    identity = page.settings.identity
+    html = page.components.card(entry, date_format=identity.date_format, locale=identity.date_locale, tier=tier)
     if story_type is None:
         return html
-    stamp_html = _stamp_html(_read_item(entry.summary)["verdict"]) if story_type == RELEASE_STORY_TYPE else ""
-    type_line = f'<p class="type-line">{_story_type_label_html(story_type)}{stamp_html}</p>'
+    type_line = f'<p class="type-line">{_story_type_label_html(story_type)}{_stamp_html(_read_item(entry.summary)["verdict"])}</p>'
     return CARD_TITLE_OPENING.sub(lambda opening: type_line + opening.group(0), html, count=1)
+
+
+def _beat(entry):
+    """The section a Story is about. Articles are stored in one section, Stories, and name their beat in the front matter."""
+    return _text(entry.data.get("section")) or (entry.topic if entry.topic != STORIES_SECTION else None)
+
+
+def card_kicker(entry, page):
+    """The type and the beat ("Article / Open weights"); a section's own page has already said the beat."""
+    story_type = STORY_TYPE_LABELS.get(_story_type(entry.summary), "")
+    beat = _beat(entry)
+    if not beat or _landing_section(page) is not None:
+        return story_type
+    return f"{story_type} / {_story_section_labels().get(beat, beat)}"
+
+
+PARCEL_GROUNDS = ("lime", "ink", "tint")
+PARCEL_WIDTH, PARCEL_HEIGHT = 320, 180
+PARCEL_COLUMNS, PARCEL_ROWS, PARCEL_TALLEST = 4, 3, 3   # the stack: how many boxes across, deep and high
+PARCEL_HALF_WIDTH, PARCEL_HALF_DEPTH, PARCEL_BOX_HEIGHT = 24, 12, 22
+
+
+def _parcel_face(name, points):
+    return f'<polygon class="parcel-{name}" points="{" ".join(f"{x:g},{y:g}" for x, y in points)}"/>'
+
+
+def _parcel_label(x, y, seed):
+    """A strip of bars on the right face of a box: the Code 128 symbol of two digits of the seed, sheared to the face."""
+    modules = _code128_set_b_modules(f"{seed % 100:02d}")
+    unit = (PARCEL_HALF_WIDTH - 8) / len(modules)
+    bars = "".join(f'<rect x="{found.start() * unit:.2f}" y="0" width="{len(found.group(0)) * unit:.2f}" height="9"/>' for found in re.finditer("1+", modules))
+    slope = PARCEL_HALF_DEPTH / PARCEL_HALF_WIDTH
+    return f'<g class="parcel-bars" transform="matrix(1 {-slope:.3f} 0 1 {x + 4:g} {y + 6:g})">{bars}</g>'
+
+
+def card_picture(entry, page):
+    """The picture of a Story with no cover: a stack of parcels in the site's colours. The Story's address picks the heights and the ground, so each Story keeps
+    its own stack. Decoration only."""
+    seed = zlib.crc32(entry.item_id.encode("utf-8"))
+    left, top = PARCEL_WIDTH / 2 - PARCEL_HALF_WIDTH / 2, 93
+    digits = seed
+    drawn = []
+    for row in range(PARCEL_ROWS):
+        for column in range(PARCEL_COLUMNS):
+            digits, height = divmod(digits, PARCEL_TALLEST + 1)
+            x, base = left + (column - row) * PARCEL_HALF_WIDTH, top + (column + row) * PARCEL_HALF_DEPTH
+            for level in range(height):
+                y = base - level * PARCEL_BOX_HEIGHT
+                w, d, h = PARCEL_HALF_WIDTH, PARCEL_HALF_DEPTH, PARCEL_BOX_HEIGHT
+                drawn.append(_parcel_face("left", [(x - w, y - h), (x, y - h + d), (x, y + d), (x - w, y)]))
+                drawn.append(_parcel_face("right", [(x, y - h + d), (x + w, y - h), (x + w, y), (x, y + d)]))
+                drawn.append(_parcel_face("top", [(x, y - h - d), (x + w, y - h), (x, y - h + d), (x - w, y - h)]))
+                if (seed >> (row * PARCEL_COLUMNS + column + level)) % 3 == 0:
+                    drawn.append(_parcel_label(x, y - h + d, seed + column))
+    return (
+        f'<svg class="parcel parcel-{PARCEL_GROUNDS[seed % len(PARCEL_GROUNDS)]}" viewBox="0 0 {PARCEL_WIDTH} {PARCEL_HEIGHT}" preserveAspectRatio="xMidYMid slice">'
+        f'<rect class="parcel-ground" width="{PARCEL_WIDTH}" height="{PARCEL_HEIGHT}"/>{"".join(drawn)}</svg>'
+    )
+
+
+FRONT_LABEL_BARS_TEXT = "SHIPPED"
+
+
+def _plain_bars_svg(text):
+    modules = _code128_set_b_modules(text)
+    bars = "".join(f'<rect x="{found.start()}" y="0" width="{len(found.group(0))}" height="1"/>' for found in re.finditer("1+", modules))
+    return f'<svg viewBox="0 0 {len(modules)} 1" preserveAspectRatio="none" fill="currentColor" shape-rendering="crispEdges">{bars}</svg>'
+
+
+def _front_label_html(page):
+    """The home page's side column: the label on the box. What Shipped is, how much is on the map and the invitation to vote, with a barcode in the room left."""
+    sign_in = _island("ReaderSignIn", css_class="front-invite-action", fallback='<a class="front-quiet-button" href="/sign-in/">Sign in</a>')
+    entities = int(_knowledge_index(page).get("entityCount") or 0)
+    entity_count = f'<span class="front-stat">{entities} entities on the map</span>' if entities else ""
+    return (
+        f'<aside class="front-label" aria-label="About Shipped"><p class="front-label-purpose">{escape(page.settings.identity.description)}</p>'
+        f'<p class="front-stats">{_front_signal_count_html(page)}{entity_count}</p>'
+        '<div class="front-invite"><span class="front-invite-out">Readers vote on what goes on this map. Sign in to vote, rate and say what you&#8217;ve used.</span>'
+        f'<span class="front-invite-in">You are signed in. Vote, rate and say what you&#8217;ve used on any signal.</span>{sign_in}</div>'
+        f'<div class="front-label-bars" aria-hidden="true">{_plain_bars_svg(FRONT_LABEL_BARS_TEXT)}</div></aside>'
+    )
 
 
 def _front_signal_count_html(page):
@@ -2681,8 +2765,6 @@ def _front_table_html(page, attributes):
 
 def _front_block(page, attributes):
     part = attributes.get("part")
-    if part == "signals":
-        return _front_signal_count_html(page)
     if part == "newsletter":
         return _front_newsletter_html()
     if part == "table":

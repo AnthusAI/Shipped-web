@@ -413,7 +413,7 @@ class HooksProjectionTest(unittest.TestCase):
 
     def test_front_page_follows_the_design_in_order_with_real_and_placeholder_parts(self):
         page = self._page(".")
-        order = ["front-stats", "front-invite", "front-stories-h", "ledger-h", "front-map-h", "front-rising-h", "front-table-h",
+        order = ["front-stories-h", "papyrus-top-lead\"", "front-stats", "front-invite", "ledger-h", "front-map-h", "front-rising-h", "front-table-h",
                  "front-proposals-h", "front-weekly-heading"]
         positions = [page.index(f'id="{name}"') if f'id="{name}"' in page else page.index(name) for name in order]
         self.assertEqual(positions, sorted(positions))
@@ -450,7 +450,7 @@ class HooksProjectionTest(unittest.TestCase):
             self.assertIn('class="papyrus-knowledge-count"', page, path)
             self.assertIn("Topic index · 1 topics", page, path)
             self.assertNotIn("214 TOPICS", page, path)
-        self.assertIn("1 entities on the map", (self.output_directory / "index.md").read_text(encoding="utf-8"))
+        self.assertIn('<span class="front-stat">1 entities on the map</span>', self._page("."))
 
     def test_page_actions_are_labelled_icons_that_view_post_and_share(self):
         page = self._page("map")

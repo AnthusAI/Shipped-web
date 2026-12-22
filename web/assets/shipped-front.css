@@ -4,7 +4,6 @@
 .front-link:hover{color:var(--brand-text)}
 .front-link-end{margin-left:auto}
 
-.front-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--rule-strong)}
 .front-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-family:var(--font-mono);font-size:13px}
 .front-stat b{font-weight:700}
 .front-invite{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 14px;border:1.5px dashed var(--ink);font-size:14px}
@@ -17,7 +16,6 @@
 .front-quiet-button:hover,.front-invite .papyrus-reader-button:hover{background:var(--ink);color:var(--paper)}
 
 .front-row{display:flex;flex-wrap:wrap;gap:44px;padding-top:44px}
-.front-row-lead{padding-top:36px}
 .front-row-wide{padding-top:52px}
 .front-row>*{min-width:0}
 
@@ -54,21 +52,8 @@
 
 .front-section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--rule-strong)}
 .front-section-heading :is(h1,h2){margin:0;font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.front-releases{flex:1 1 100%}
-.front-releases .papyrus-rows{margin:22px 0 0}
-.front-stories .front-story-grid{padding-top:8px}
-.front-stories{flex:1 1 100%}
-.front-stories .papyrus-group{margin-top:34px}
-.front-stories .papyrus-group:first-of-type{margin-top:22px}
-.front-stories .papyrus-group-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;padding-bottom:6px;border-bottom:1px solid var(--rule-strong)}
-.front-stories .papyrus-group-title{margin:0;font-family:var(--font-mono);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.front-stories .papyrus-group-more{margin-left:auto;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink)}
-.front-story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 32px}
-.front-story-grid .markus-card{display:flex;flex-direction:column;gap:8px;padding:18px 0;border:0;border-bottom:1px solid var(--rule);background:transparent;box-shadow:none}
-.front-story-grid .markus-card-title{margin:0;font-size:24px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
-.front-story-grid .markus-card-title a{color:inherit;text-decoration:none}
-.front-story-grid .markus-card-summary,.front-story-grid .markus-byline{margin:0}
-.front-story-grid .markus-card-summary{font-size:16px;line-height:1.5}
+.front-stories{padding-top:28px}
+.front-stories>.papyrus-top{margin-top:24px}
 .front-rising{flex:1 1 340px}
 .front-rising .rail-h{font-weight:800;letter-spacing:-.02em}
 
@@ -113,7 +98,7 @@
 .front-weekly .papyrus-newsletter-list{background:#fff;color:#1A1615}
 
 @media (max-width:640px){
-  .front-row,.front-row-lead,.front-row-wide{gap:36px;padding-top:36px}
+  .front-row,.front-row-wide{gap:36px;padding-top:36px}
   .front-invite{width:100%;box-sizing:border-box}
   .front-weekly{padding:22px 18px;margin:40px 0 48px}
   .front-weekly h2{font-size:28px}
@@ -161,7 +146,7 @@ a.front-table-symbol:hover,a.front-table-symbol:focus-visible{background:var(--i
 .ledger .status-stamp{white-space:nowrap}
 @media (max-width:900px){
   .ledger-head{display:none}
-  .ledger ol.ledger-list>li.board-row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"date status" "main main" "maker section";row-gap:4px}
+  .ledger ol.ledger-list>li.board-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date status" "main main" "maker section";row-gap:4px}
   .ledger ol.ledger-list>li.board-row .board-main{grid-area:main}
   .ledger-date{grid-area:date}
   .ledger-status{grid-area:status;justify-self:end}
@@ -170,4 +155,51 @@ a.front-table-symbol:hover,a.front-table-symbol:focus-visible{background:var(--i
   .ledger-section{grid-area:section;justify-self:end}
 }
 
-.front-stories>.markus-card{margin-bottom:8px}
+
+/* Papyrus's standard front layout (the home page, Stories, Posts and the section pages) in Shipped's look: square corners, heavy expanded headlines, mono labels. */
+:root{
+  --papyrus-layout-gap:clamp(18px,2vw,32px);
+  --papyrus-layout-section-gap:clamp(48px,5vw,76px);
+  --papyrus-layout-picture-radius:0px;
+  --papyrus-layout-quiet:var(--papyrus-muted);
+  --papyrus-layout-kicker:var(--brand-on);
+  --papyrus-layout-panel-heading-size:22px;
+  --papyrus-front-panel:var(--paper-raised);
+  --papyrus-layout-heading-size:clamp(24px,2.2vw,32px);
+  --papyrus-layout-top-size:clamp(32px,4vw,58px);
+  --papyrus-layout-lead-size:clamp(28px,2.9vw,42px);
+  --papyrus-layout-feature-size:clamp(21px,1.8vw,26px);
+  --papyrus-layout-brief-size:18px;
+}
+.papyrus-layout{--papyrus-radius-xl:0px}
+.papyrus-layout .papyrus-group-head{padding-bottom:8px;border-bottom:2px solid var(--rule-strong)}
+.papyrus-layout .papyrus-group-title{letter-spacing:-.02em}
+.papyrus-layout .papyrus-group-more,.papyrus-layout .papyrus-group-onward{font-family:var(--font-mono)}
+.papyrus-layout .papyrus-group-more,.papyrus-layout .papyrus-group-onward a{color:var(--ink)}
+.papyrus-layout .markus-card-title{font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.papyrus-layout .papyrus-slot[data-tier="minimum"] .markus-card-title,.papyrus-top-posts-list .markus-card-title{font-stretch:100%;letter-spacing:-.01em}
+.papyrus-layout .markus-byline{font-family:var(--font-mono);font-size:14px}
+.papyrus-layout .papyrus-card-kicker{align-self:start;justify-self:start;padding:4px 10px;background:var(--brand-fill);font-family:var(--font-mono);font-size:14px;letter-spacing:.06em;line-height:18px}
+.papyrus-layout .papyrus-front-main>.papyrus-slot[data-tier="feature"]>.markus-card,.papyrus-layout .papyrus-top-posts{border:1.5px solid var(--rule-strong)}
+
+/* The picture of a Story with no cover: a stack of parcels with the Story's own shape */
+.parcel{display:block;--ground:var(--brand-fill);--top:#fff;--left:#1A1615;--right:#A8D61A;--edge:#1A1615}
+.parcel polygon{stroke:var(--edge);stroke-width:1.25;stroke-linejoin:round}
+.parcel-ground{fill:var(--ground)}
+.parcel-top{fill:var(--top)}
+.parcel-left{fill:var(--left)}
+.parcel-right{fill:var(--right)}
+.parcel-bars{fill:var(--edge)}
+.parcel-ink{--ground:#1A1615;--top:#C6F432;--left:#5E7A12;--right:#A8D61A}
+.parcel-tint{--ground:var(--brand-tint);--top:#C6F432;--left:#1A1615;--right:#fff}
+
+/* The home page's side column: the label on the box, with a barcode in the room the lead leaves */
+.front-label{display:flex;flex-direction:column;gap:18px;padding:clamp(18px,2vw,28px);box-sizing:border-box;background:var(--brand-fill);color:var(--brand-on);--ink:var(--brand-on);--rule-strong:var(--brand-on);--paper:#F5F1EA}
+.front-label-purpose{margin:0;font-size:clamp(20px,1.7vw,26px);line-height:1.25;font-weight:800;letter-spacing:-.015em;text-wrap:pretty}
+.front-label .front-stats{color:var(--brand-on);font-size:14px}
+.front-label .front-invite{background:transparent}
+.front-label-bars{flex:1 1 0;min-height:0;height:0;overflow:hidden}
+.front-label-bars svg{display:block;width:100%;height:100%}
+@media (min-width:56rem){
+  .papyrus-top-side>.landing-rails{flex:0 1 auto}
+}

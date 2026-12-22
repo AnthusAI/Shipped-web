@@ -7,6 +7,23 @@ Feature: The home page features Stories first and lists Releases as a ledger
     Given the Shipped site is built from the fixture content
     When I open the page "/"
 
+  Scenario: The page has Machines on Machines' composition in Shipped's look
+    Then the page contains "papyrus-top"
+    And the page shows "Fixture story: guard models now name their parents" before "Readers vote on what goes on this map"
+    And the page shows "Readers vote on what goes on this map" before "Latest posts"
+    And the page shows "Latest posts" before "More Open weights"
+    And the page contains "parcel-ground"
+
+  Scenario: The other index pages have the same layout
+    When I open the page "/stories/"
+    Then the page contains "papyrus-top-lead"
+    And the page contains "papyrus-group-title"
+    When I open the page "/posts/"
+    Then the page contains "papyrus-layout"
+    When I open the page "/decisions/"
+    Then the page shows "Fixture story: guard models now name their parents" before "Clusters across Shipped"
+    And the page shows "Clusters across Shipped" before "Latest signals in Decisions in the wild"
+
   Scenario: Stories come before the Release ledger
     Then the page shows "From the editors" before "Release ledger"
     And the page shows "Release ledger" before "The map this week"

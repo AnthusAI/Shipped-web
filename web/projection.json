@@ -19,31 +19,48 @@
     "types": {
       "post": {
         "base": "posts",
-        "label": "Posts"
+        "label": "Posts",
+        "index": {
+          "source": "pages/posts.md",
+          "latest": 200
+        }
       }
     },
     "sections": {
       "shipped": {
         "label": "In use",
         "description": "Products and features you can use today.",
-        "listEmpty": true
+        "listEmpty": true,
+        "index": {
+          "source": "pages/sections/shipped.md"
+        }
       },
       "open-weights": {
         "label": "Open weights",
         "description": "Open-weights model releases and what people are doing with them.",
-        "listEmpty": true
+        "listEmpty": true,
+        "index": {
+          "source": "pages/sections/open-weights.md"
+        }
       },
       "decisions": {
         "label": "Decisions in the wild",
         "description": "Decision models used in real deployments.",
-        "listEmpty": true
+        "listEmpty": true,
+        "index": {
+          "source": "pages/sections/decisions.md"
+        }
       },
       "stories": {
         "base": "stories",
         "label": "Stories",
         "description": "AI-drafted, editor-approved stories about what moved on the map.",
         "feed": true,
-        "listEmpty": true
+        "listEmpty": true,
+        "index": {
+          "source": "pages/stories.md",
+          "latest": 200
+        }
       },
       "roundup": {
         "base": "roundup",
