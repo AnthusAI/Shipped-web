@@ -882,6 +882,7 @@ def _board_list_html(pairs, site=None):
 def _more_links_html(page):
     links = "".join(
         f'<a href="/{escape(section.name, quote=True)}/">{escape(section.label)}</a>' for section in page.settings.sections
+        if section.name != POST_TYPE_GROUP   # a Story type, not a Section: it has no page of that name, and the Latest posts panel links /posts/
     )
     return f'<p class="board-more"><span class="kicker">More</span>{links}</p>'
 

@@ -3,7 +3,7 @@
 ::raw
 <div class="shipped-page front">
 <section class="front-stories" aria-labelledby="front-stories-h">
-<div class="front-section-heading"><span class="cintillo">Articles and posts</span><h1 id="front-stories-h">From the editors</h1><a class="front-link front-link-end" href="/stories/">All articles</a><a class="front-link" href="/posts/">All posts</a></div>
+<div class="front-section-heading"><span class="cintillo">Articles and posts</span><h1 id="front-stories-h">From the editors</h1><a class="front-link front-link-end" href="/stories/">All articles</a></div>
 ::endraw
 
 ::include{kind="top" type="article" fallback="post" side="front-label" posts="post" postsMore="/posts/" depends="*"}
