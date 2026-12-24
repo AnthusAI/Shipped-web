@@ -4,7 +4,8 @@
   "sections": [
     "open-weights",
     "decisions",
-    "shipped"
+    "speech-audio",
+    "products-apis"
   ],
   "identity": [
     {

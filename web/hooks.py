@@ -56,6 +56,8 @@ DEPENDS_ON = {
     "listing:shipped": ["shipped", "stories"],
     "listing:open-weights": ["open-weights", "stories"],
     "listing:decisions": ["decisions", "stories"],
+    "listing:speech-audio": ["speech-audio", "stories"],
+    "listing:products-apis": ["products-apis", "stories"],
 }
 
 MINIMUM_SCORE = 1.0
