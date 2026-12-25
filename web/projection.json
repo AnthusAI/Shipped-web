@@ -51,6 +51,22 @@
           "source": "pages/sections/decisions.md"
         }
       },
+      "speech-audio": {
+        "label": "Speech and audio",
+        "description": "Released speech models: text to speech, speech recognition and voice.",
+        "listEmpty": true,
+        "index": {
+          "source": "pages/sections/speech-audio.md"
+        }
+      },
+      "products-apis": {
+        "label": "Products and APIs",
+        "description": "Products, APIs and tools built on released models.",
+        "listEmpty": true,
+        "index": {
+          "source": "pages/sections/products-apis.md"
+        }
+      },
       "stories": {
         "base": "stories",
         "label": "Stories",
