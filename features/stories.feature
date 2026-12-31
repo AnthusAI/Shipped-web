@@ -29,6 +29,8 @@ Feature: Approved stories replace the story placeholders
   Scenario: A section with no approved story keeps the placeholder lead
     When I open the page "/shipped/"
     Then the page contains "The lead story for this section will appear here"
+    And the page contains "No approved story leads this section yet."
+    And the page does not contain "not switched on yet"
 
   Scenario: A section with an approved story leads with it
     When I open the page "/decisions/"

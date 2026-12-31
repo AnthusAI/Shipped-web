@@ -13,7 +13,7 @@
 <h2 id="signin-gives-h" class="rail-h">What signing in will give you</h2>
 <ul class="rail-points">
 <li>You will be able to upvote items, and say that you used something.</li>
-<li>You will be able to rate an item on real, useful, notable and novel, and say why.</li>
+<li>You will be able to rate an item on Useful, Ready, Advances and Open, and say why.</li>
 <li>You will be able to comment on items and submissions.</li>
 <li>You will be able to <a href="/submit/">submit a link</a> to something that shipped.</li>
 </ul>
