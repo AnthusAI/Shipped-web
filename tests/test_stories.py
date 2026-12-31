@@ -164,6 +164,8 @@ class StoriesProjectionTest(unittest.TestCase):
         shipped = _page(self.output_directory, "shipped")
         self.assertIn(SECTION_LEAD_PLACEHOLDER, shipped)
         self.assertIn("landing-lead is-placeholder", shipped)
+        self.assertIn("No approved story leads this section yet.", shipped)
+        self.assertNotIn("not switched on yet", shipped)
 
     def test_stories_are_listed_on_the_board_as_articles_but_not_counted_as_releases(self):
         new_board = _page(self.output_directory, "new")

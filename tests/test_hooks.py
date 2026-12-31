@@ -346,6 +346,9 @@ class HooksProjectionTest(unittest.TestCase):
         self.assertLess(body.index("Reader sign-in opens soon."), body.index("<h1"))
         self.assertIn('<meta name="description" content="Reader sign-in for Shipped opens soon.">', page)
         self.assertIn("What signing in will give you", page)
+        self.assertIn("rate an item on Useful, Ready, Advances and Open", page)
+        for retired_dimension_wording in ("notable and novel", "on real, useful"):
+            self.assertNotIn(retired_dimension_wording, page)
         self.assertNotIn("What signing in gives you", page)
         for text in ("is-placeholder", "placeholder-tag", "coming later", "Sign in is coming", "preview-notice"):
             self.assertNotIn(text, page)

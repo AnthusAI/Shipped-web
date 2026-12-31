@@ -1237,7 +1237,7 @@ def _landing_lead_html(label):
         '<article class="landing-lead is-placeholder" aria-labelledby="landing-lead-h"><span class="placeholder-tag">Placeholder</span>'
         f'<div class="landing-lead-kicker"><span class="cintillo">Lead story</span><span class="kicker">&sect; {escape(label)}</span></div>'
         '<h2 id="landing-lead-h">The lead story for this section will appear here</h2>'
-        '<p>AI-written stories are not switched on yet. When they are, readers vote on which one leads and an editor approves it.</p>'
+        '<p>No approved story leads this section yet. AI drafts the stories, readers vote on which one leads and an editor approves it.</p>'
         '<p class="concept-note">Drafted by AI &middot; Approved by [editor] &middot; [date]</p></article>'
     )
 
